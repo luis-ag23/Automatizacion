@@ -21,9 +21,12 @@ Run the scenarios tagged @smoke
 ================================
 ...\Automatizacion>cucumber features -t '@smoke' --publish-quiet
 
-Run with a visible browser (headless is the default)
-=====================================================
-...\Automatizacion>$env:HEADLESS='false'; cucumber features --publish-quiet
+Run in headless mode (Chrome is visible by default)
+===================================================
+...\Automatizacion>$env:HEADLESS='true'; cucumber features --publish-quiet
+
+The browser opens at 1600x1000 in the top-left corner. Do not move or click
+the Chrome window while the scenarios are running.
 
 Export results to an HTML report
 ================================
