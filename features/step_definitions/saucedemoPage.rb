@@ -136,4 +136,48 @@ class SauceDemoPage
   def cancel_checkout
     @session.find('[data-test="cancel"]').click
   end
+
+  def visit_path(path)
+    base = LOGIN_URL.chomp('/')
+    clean_path = path.start_with?('/') ? path : "/#{path}"
+    @session.visit("#{base}#{clean_path}")
+  end
+
+  def reload_page
+    @session.driver.browser.navigate.refresh
+  end
+
+  def go_back
+    @session.driver.browser.navigate.back
+  end
+
+  def add_to_cart_detail
+    @session.find('button[data-test^="add-to-cart"]').click
+  end
+
+  def remove_from_catalog(name)
+    item = @session.find('[data-test="inventory-item"]', text: name)
+    item.find('button[data-test^="remove-"]').click
+  end
+
+  def button_text_for_product(name)
+    item = @session.find('[data-test="inventory-item"]', text: name)
+    item.find('button.btn_inventory').text.strip
+  end
+
+  def all_product_buttons
+    @session.all('button.btn_inventory').map(&:text).map(&:strip)
+  end
+
+  def product_image_sources
+    @session.all('.inventory_item_img img').map { |img| img[:src] }
+  end
+
+  def back_home
+    @session.find('[data-test="back-to-products"]').click
+  end
+
+  def has_error_message?
+    @session.has_css?('[data-test="error"]', wait: 2)
+  end
 end
