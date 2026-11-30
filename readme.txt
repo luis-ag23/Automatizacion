@@ -9,7 +9,7 @@ gem install rspec -v 3.13.2 --no-document
 
 Google Chrome must be installed (Selenium WebDriver drives it).
 
-Run all 15 scenarios
+Run all 17 scenarios
 ====================
 ...\Automatizacion>cucumber features --publish-quiet
 
@@ -37,7 +37,7 @@ Credentials: standard_user / secret_sauce (see the login page for the other user
 
 Structure (same style as the sample project)
 =============================================
-features\*.feature                 Gherkin scenarios (15 in total)
+features\*.feature                 Gherkin scenarios (17 in total)
 features\step_definitions\*Steps.rb  Cucumber step definitions + RSpec expectations
 features\step_definitions\saucedemoPage.rb  Page object with locators and actions
 features\support\env.rb            Capybara/Selenium setup and Before hook

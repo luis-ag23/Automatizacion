@@ -73,6 +73,23 @@ class SauceDemoPage
     @session.find('[data-test="back-to-products"]').click
   end
 
+  def open_menu
+    @session.find('#react-burger-menu-btn').click
+  end
+
+  def logout
+    @session.find('#logout_sidebar_link').click
+  end
+
+  def reset_app_state
+    @session.find('#reset_sidebar_link').click
+  end
+
+  def login_page?
+    @session.has_css?('[data-test="username"]') &&
+      @session.has_css?('[data-test="login-button"]')
+  end
+
   def open_cart
     @session.find('[data-test="shopping-cart-link"]').click
   end
