@@ -22,11 +22,9 @@ Feature: Shopping cart
     When I open the cart
     Then the cart should contain 2 products
 
-@validation
-  Scenario: Checkout requires a first name
-    Given I add the product "Sauce Labs Backpack" to the cart
-    And I open the cart
-    And I start the checkout
-    When I fill the checkout form with first name "", last name "Doe" and postal code "12345"
-    And I continue to the overview
-    Then I should see the error message "Error: First Name is required"
+@edge-case @empty-state @independent
+  Scenario: TC-11 - Cart behavior when attempting checkout from an empty state
+    Given I verify the shopping cart is completely empty
+    When I open the cart
+    Then the cart should be empty
+    And starting checkout from an empty cart should not permit completing an order

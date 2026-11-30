@@ -18,3 +18,11 @@ Feature: Side menu
     When I open the side menu
     And I reset the app state
     Then the shopping cart badge should not be displayed
+
+@security @session @navigation @independent
+  Scenario: TC-02 - Prevent access to protected views using the browser back button after logout
+    And I am on the products catalog page
+    When I open the side menu and log out
+    And I navigate back in the browser history
+    Then I should not have access to the products catalog
+    And I should remain on the login page with an invalidated session

@@ -27,3 +27,18 @@ Feature: Login
     Given I am on the login page
     When I log in as "standard_user" with password ""
     Then I should see the error message "Epic sadface: Password is required"
+
+@security @unauthenticated @independent
+  Scenario: TC-01 - Prevent direct URL access to protected pages without an active session
+    Given I am an unauthenticated user
+    When I directly visit the URL "/inventory.html"
+    Then I should be redirected to the login page
+    And I should see the error message "Epic sadface: You can only access '/inventory.html' when you are logged in."
+
+@performance @user-profile @independent
+  Scenario: TC-14 - Functional resilience under latency using performance glitch user
+    Given I am logged in as "performance_glitch_user"
+    Then the products catalog should load successfully despite latency
+    When I add the product "Sauce Labs Backpack" to the cart
+    And I open the cart
+    Then the cart should contain the product "Sauce Labs Backpack"
