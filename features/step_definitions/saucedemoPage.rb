@@ -1,0 +1,122 @@
+class SauceDemoPage
+  LOGIN_URL = 'https://www.saucedemo.com/'.freeze
+
+  def initialize(session = Capybara.current_session)
+    @session = session
+  end
+
+  def clean_state
+    @session.visit('about:blank')
+    open_login
+    @session.execute_script("window.localStorage.removeItem('cart-contents')")
+    open_login
+  end
+
+  def open_login
+    @session.visit(LOGIN_URL)
+  end
+
+  def login(username, password)
+    @session.find('[data-test="username"]').set(username)
+    @session.find('[data-test="password"]').set(password)
+    @session.find('[data-test="login-button"]').click
+  end
+
+  def error_message
+    @session.find('[data-test="error"]').text.strip
+  end
+
+  def products_page?
+    @session.has_css?('[data-test="inventory-list"]') &&
+      @session.has_css?('.title', text: 'Products')
+  end
+
+  def product_count
+    @session.all('[data-test="inventory-item"]').size
+  end
+
+  def product_names
+    @session.all('[data-test="inventory-item-name"]').map(&:text)
+  end
+
+  def product_prices
+    @session.all('[data-test="inventory-item-price"]').map { |price| price.text.delete('$').to_f }
+  end
+
+  def add_product(name)
+    item = @session.find('[data-test="inventory-item"]', text: name)
+    item.find('button.btn_inventory').click
+  end
+
+  def cart_badge
+    @session.find('[data-test="shopping-cart-badge"]').text
+  end
+
+  def cart_badge_visible?
+    @session.has_css?('[data-test="shopping-cart-badge"]', wait: 1)
+  end
+
+  def sort_by(option)
+    @session.find('select.product_sort_container').select(option)
+  end
+
+  def open_product(name)
+    item = @session.find('[data-test="inventory-item"]', text: name)
+    item.find('[data-test$="-title-link"]').click
+  end
+
+  def detail_name
+    @session.find('[data-test="inventory-item-name"]').text
+  end
+
+  def back_to_products
+    @session.find('[data-test="back-to-products"]').click
+  end
+
+  def open_cart
+    @session.find('[data-test="shopping-cart-link"]').click
+  end
+
+  def cart_items
+    @session.all('.cart_item [data-test="inventory-item-name"]').map(&:text)
+  end
+
+  def remove_product(name)
+    item = @session.find('.cart_item', text: name)
+    item.find('button[data-test^="remove-"]').click
+  end
+
+  def continue_shopping
+    @session.find('[data-test="continue-shopping"]').click
+  end
+
+  def start_checkout
+    @session.find('[data-test="checkout"]').click
+  end
+
+  def fill_checkout(first_name, last_name, postal_code)
+    @session.find('[data-test="firstName"]').set(first_name)
+    @session.find('[data-test="lastName"]').set(last_name)
+    @session.find('[data-test="postalCode"]').set(postal_code)
+  end
+
+  def continue_checkout
+    @session.find('[data-test="continue"]').click
+  end
+
+  def summary_value(test_id)
+    @session.find("[data-test=\"#{test_id}\"]").text.split(':').last.strip
+  end
+
+  def finish_checkout
+    @session.find('[data-test="finish"]').click
+  end
+
+  def confirmation_message
+    @session.find('[data-test="complete-header"]').text
+  end
+
+  def cancel_checkout
+    @session.find('[data-test="cancel"]').click
+  end
+end
