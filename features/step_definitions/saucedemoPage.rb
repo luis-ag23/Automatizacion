@@ -77,6 +77,31 @@ class SauceDemoPage
     @session.find('#react-burger-menu-btn').click
   end
 
+  def close_menu
+    @session.find('#react-burger-cross-btn').click
+  end
+
+  def menu_open?
+    @session.has_css?('.bm-menu-wrap', visible: true) &&
+      @session.has_css?('#react-burger-cross-btn', visible: true, wait: 2)
+  end
+
+  def menu_closed?
+    @session.has_no_css?('#react-burger-cross-btn', visible: true, wait: 2)
+  end
+
+  def click_all_items
+    @session.find('#inventory_sidebar_link').click
+  end
+
+  def click_about
+    @session.find('#about_sidebar_link').click
+  end
+
+  def current_url
+    @session.current_url
+  end
+
   def logout
     @session.find('#logout_sidebar_link').click
   end

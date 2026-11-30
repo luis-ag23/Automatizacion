@@ -2,6 +2,30 @@ When('I open the side menu') do
   @app.open_menu
 end
 
+When('I close the side menu') do
+  @app.close_menu
+end
+
+Then('the side menu should be visible') do
+  expect(@app.menu_open?).to be(true)
+end
+
+Then('the side menu should be hidden') do
+  expect(@app.menu_closed?).to be(true)
+end
+
+When('I click All Items in the side menu') do
+  @app.click_all_items
+end
+
+When('I click About in the side menu') do
+  @app.click_about
+end
+
+Then('I should be redirected to {string}') do |expected_url|
+  expect(@app.current_url).to start_with(expected_url)
+end
+
 When('I log out') do
   @app.logout
 end

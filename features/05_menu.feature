@@ -1,28 +1,46 @@
 Feature: Side menu
-  In order to manage my session and my cart
+  In order to manage my session and navigation
   As a logged in shopper
-  I want to log out and reset the application state
+  I want to use the side menu to navigate, reset state, and end my session
 
   Background:
     Given I am logged in as "standard_user"
 
-@smoke
-  Scenario: Log out from the side menu
+  @smoke @navigation
+  Scenario: CA01 - Open and close the side menu
     When I open the side menu
-    And I log out
-    Then I should be on the login page
+    Then the side menu should be visible
+    When I close the side menu
+    Then the side menu should be hidden
 
-  Scenario: Reset the app state empties the cart
+  @navigation
+  Scenario: CA02 - All Items redirects to the product catalog
+    When I open the detail of "Sauce Labs Backpack"
+    And I open the side menu
+    And I click All Items in the side menu
+    Then I should see the Products page
+
+  @navigation
+  Scenario: CA03 - About redirects to Sauce Labs for standard user
+    When I open the side menu
+    And I click About in the side menu
+    Then I should be redirected to "https://saucelabs.com/"
+
+  @smoke @state
+  Scenario: CA04 - Reset App State empties the cart
     Given I add the product "Sauce Labs Backpack" to the cart
     Then the shopping cart badge should show "1"
     When I open the side menu
     And I reset the app state
     Then the shopping cart badge should not be displayed
+    When I open the cart
+    Then the cart should be empty
 
-@security @session @navigation @independent
-  Scenario: TC-02 - Prevent access to protected views using the browser back button after logout
-    And I am on the products catalog page
-    When I open the side menu and log out
-    And I navigate back in the browser history
+  @smoke @security @session
+  Scenario: CA05 - Logout returns to login and blocks protected access
+    When I open the side menu
+    And I log out
+    Then I should be on the login page
+    When I navigate back in the browser history
     Then I should not have access to the products catalog
     And I should remain on the login page with an invalidated session
