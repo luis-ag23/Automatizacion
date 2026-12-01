@@ -110,6 +110,7 @@ cucumber features --publish-quiet --format html --out reports/reportExecution.ht
 ```
 
 Abrir `reports/reportExecution.html` en un navegador para consultar los resultados de **esa ejecución**. Si deseas conservar el reporte anterior, utiliza otro nombre de archivo en `--out`.
+La configuración de soporte carga el JavaScript del formatter en modo binario para evitar que Windows trunque el reporte al encontrar un carácter Ctrl+Z.
 
 Un reporte debe indicar de forma verificable cuántos escenarios y pasos **pasaron, fallaron o quedaron pendientes**. No debe usarse un reporte antiguo para acreditar que las pruebas actuales funcionan.
 
