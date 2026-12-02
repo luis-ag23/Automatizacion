@@ -1,19 +1,19 @@
-Feature: Product inventory
-  In order to choose what to buy
-  As a shopper who has signed in
-  I want to look at the products and pick the ones I like
+Feature: Catálogo de productos
+  Para poder elegir qué comprar
+  Como comprador que ha iniciado sesión
+  Quiero ver los productos y elegir los que me gustan
 
   Background:
-    Given I am on the login page
-    And I enter the username "standard_user" in the username field
-    And I enter the password "secret_sauce" in the password field
-    And I click the Login button
-    And I am on the products page
+    Given estoy en la página de inicio de sesión
+    And ingreso el usuario "standard_user" en el campo de usuario
+    And ingreso la contraseña "secret_sauce" en el campo de contraseña
+    And hago clic en el botón de iniciar sesión
+    And estoy en la página de productos
 
-  Scenario: The catalog shows all six products
-    When I look at the list of products
-    Then I should see exactly these products in the catalog:
-      | product                           |
+  Scenario: El catálogo muestra los seis productos
+    When observo la lista de productos
+    Then debería ver exactamente estos productos en el catálogo:
+      | producto                          |
       | Sauce Labs Backpack               |
       | Sauce Labs Bike Light             |
       | Sauce Labs Bolt T-Shirt           |
@@ -21,61 +21,61 @@ Feature: Product inventory
       | Sauce Labs Onesie                 |
       | Test.allTheThings() T-Shirt (Red) |
 
-  Scenario: Add a product to the cart from the catalog
-    When I add the product "Sauce Labs Backpack" to the cart
-    Then I should see the quantity "1" in the shopping cart icon
+  Scenario: Agregar un producto al carrito desde el catálogo
+    When agrego el producto "Sauce Labs Backpack" al carrito
+    Then debería ver la cantidad "1" en el icono del carrito de compras
 
-  Scenario Outline: Sort the catalog
-    When I sort the products by "<option>"
-    Then the products should be ordered by "<order>"
+  Scenario Outline: Ordenar el catálogo
+    When ordeno los productos por "<opción>"
+    Then los productos deberían estar ordenados por "<orden>"
 
     Examples:
-      | option              | order |
-      | Name (A to Z)       | name  |
-      | Price (low to high) | price |
+      | opción              | orden  |
+      | Name (A to Z)       | nombre |
+      | Price (low to high) | precio |
 
-  Scenario: View a product detail
-    When I open the detail of "Sauce Labs Backpack"
-    Then I should see the detail page for "Sauce Labs Backpack"
+  Scenario: Ver el detalle de un producto
+    When abro el detalle de "Sauce Labs Backpack"
+    Then debería ver la página de detalle de "Sauce Labs Backpack"
 
-  Scenario: Go back to the products list from a product detail
-    Given I am looking at the detail of "Sauce Labs Backpack"
-    When I go back to the products list
-    Then I should see the products page
-
-  @ui-consistency @catalog @independent
-  Scenario: TC-07a - Adding a product from its detail page updates the catalog
-    When I open the detail of "Sauce Labs Bike Light"
-    And I add the product from the detail page
-    And I go back to the products list
-    Then the button for "Sauce Labs Bike Light" in the catalog should display "Remove"
-    And I should see the quantity "1" in the shopping cart icon
+  Scenario: Volver a la lista de productos desde el detalle de un producto
+    Given estoy viendo el detalle de "Sauce Labs Backpack"
+    When vuelvo a la lista de productos
+    Then debería ver la página de productos
 
   @ui-consistency @catalog @independent
-  Scenario: TC-07b - Removing a product from the catalog updates its button
-    Given I add the product "Sauce Labs Bike Light" to the cart
-    When I remove the product "Sauce Labs Bike Light" from the catalog
-    Then the button for "Sauce Labs Bike Light" in the catalog should display "Add to cart"
-    And I should not see any product quantity in the shopping cart icon
+  Scenario: TC-07a - Agregar un producto desde su página de detalle actualiza el catálogo
+    When abro el detalle de "Sauce Labs Bike Light"
+    And agrego el producto desde la página de detalle
+    And vuelvo a la lista de productos
+    Then el botón de "Sauce Labs Bike Light" en el catálogo debería mostrar "Remove"
+    And debería ver la cantidad "1" en el icono del carrito de compras
+
+  @ui-consistency @catalog @independent
+  Scenario: TC-07b - Quitar un producto del catálogo actualiza su botón
+    Given he agregado el producto "Sauce Labs Bike Light" al carrito
+    When quito el producto "Sauce Labs Bike Light" del catálogo
+    Then el botón de "Sauce Labs Bike Light" en el catálogo debería mostrar "Add to cart"
+    And no debería ver ninguna cantidad de productos en el icono del carrito de compras
 
   @ui-consistency @sorting @independent
-  Scenario: TC-08a - Sorting the catalog by descending price keeps the cart count
-    Given I add the product "Sauce Labs Onesie" to the cart
-    And I add the product "Sauce Labs Fleece Jacket" to the cart
-    When I sort the products by "Price (high to low)"
-    Then the catalog products should be ordered by price descending
-    And I should see the quantity "2" in the shopping cart icon
+  Scenario: TC-08a - Ordenar el catálogo por precio descendente mantiene la cantidad del carrito
+    Given he agregado el producto "Sauce Labs Onesie" al carrito
+    And he agregado el producto "Sauce Labs Fleece Jacket" al carrito
+    When ordeno los productos por "Price (high to low)"
+    Then los productos del catálogo deberían estar ordenados por precio de mayor a menor
+    And debería ver la cantidad "2" en el icono del carrito de compras
 
   @ui-consistency @sorting @independent
-  Scenario: TC-08b - Sorting the catalog does not change the products in the cart
-    Given I add the product "Sauce Labs Onesie" to the cart
-    And I add the product "Sauce Labs Fleece Jacket" to the cart
-    And I sort the products by "Price (high to low)"
-    When I open the shopping cart
-    Then the cart should contain "Sauce Labs Onesie" and "Sauce Labs Fleece Jacket"
+  Scenario: TC-08b - Ordenar el catálogo no cambia los productos del carrito
+    Given he agregado el producto "Sauce Labs Onesie" al carrito
+    And he agregado el producto "Sauce Labs Fleece Jacket" al carrito
+    And ordeno los productos por "Price (high to low)"
+    When abro el carrito de compras
+    Then el carrito debería contener "Sauce Labs Onesie" y "Sauce Labs Fleece Jacket"
 
   @ui-consistency @sorting @independent
-  Scenario: TC-09 - Reverse alphabetical catalog sorting (Z to A)
-    When I sort the products by "Name (Z to A)"
-    Then the first visible product should be "Test.allTheThings() T-Shirt (Red)"
-    And the last visible product should be "Sauce Labs Backpack"
+  Scenario: TC-09 - Ordenamiento alfabético inverso del catálogo (Z a A)
+    When ordeno los productos por "Name (Z to A)"
+    Then el primer producto visible debería ser "Test.allTheThings() T-Shirt (Red)"
+    And el último producto visible debería ser "Sauce Labs Backpack"

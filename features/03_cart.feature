@@ -1,44 +1,44 @@
-Feature: Shopping cart
-  In order to review my selection
-  As a shopper who has signed in
-  I want to add, remove and keep products in my cart
+Feature: Carrito de compras
+  Para poder revisar mi selección
+  Como comprador que ha iniciado sesión
+  Quiero agregar, quitar y conservar productos en mi carrito
 
   Background:
-    Given I am on the login page
-    And I enter the username "standard_user" in the username field
-    And I enter the password "secret_sauce" in the password field
-    And I click the Login button
-    And I am on the products page
+    Given estoy en la página de inicio de sesión
+    And ingreso el usuario "standard_user" en el campo de usuario
+    And ingreso la contraseña "secret_sauce" en el campo de contraseña
+    And hago clic en el botón de iniciar sesión
+    And estoy en la página de productos
 
-  Scenario: Remove a product from the cart
-    Given I add the product "Sauce Labs Backpack" to the cart
-    And I open the shopping cart
-    When I remove the product "Sauce Labs Backpack" from the cart
-    Then the cart should be empty
-    And I should not see any product quantity in the shopping cart icon
+  Scenario: Quitar un producto del carrito
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    And abro el carrito de compras
+    When quito el producto "Sauce Labs Backpack" del carrito
+    Then el carrito debería estar vacío
+    And no debería ver ninguna cantidad de productos en el icono del carrito de compras
 
-  Scenario: Continue shopping keeps the items in the cart
-    Given I add the product "Sauce Labs Backpack" to the cart
-    And I add the product "Sauce Labs Bike Light" to the cart
-    And I open the shopping cart
-    When I continue shopping
-    Then I should see the quantity "2" in the shopping cart icon
+  Scenario: Seguir comprando mantiene los productos en el carrito
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    And he agregado el producto "Sauce Labs Bike Light" al carrito
+    And abro el carrito de compras
+    When sigo comprando
+    Then debería ver la cantidad "2" en el icono del carrito de compras
 
-  Scenario: The cart still has my products when I come back
-    Given I add the product "Sauce Labs Backpack" to the cart
-    And I add the product "Sauce Labs Bike Light" to the cart
-    And I open the shopping cart
-    And I continue shopping
-    When I open the shopping cart
-    Then the cart should contain exactly these products:
-      | product               |
+  Scenario: El carrito conserva mis productos cuando vuelvo
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    And he agregado el producto "Sauce Labs Bike Light" al carrito
+    And abro el carrito de compras
+    And sigo comprando
+    When abro el carrito de compras
+    Then el carrito debería contener exactamente estos productos:
+      | producto              |
       | Sauce Labs Backpack   |
       | Sauce Labs Bike Light |
 
   @edge-case @empty-state @independent
-  Scenario: TC-11 - An empty cart does not allow completing an order
-    Given I have an empty shopping cart
-    And I open the shopping cart
-    When I try to start the checkout
-    Then I should not see the order summary
-    And I cannot complete my purchase
+  Scenario: TC-11 - Un carrito vacío no permite completar un pedido
+    Given tengo un carrito de compras vacío
+    And abro el carrito de compras
+    When intento iniciar el pago
+    Then no debería ver el resumen del pedido
+    And no puedo completar mi compra

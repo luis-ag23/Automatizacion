@@ -1,48 +1,48 @@
-Given('I am looking at the detail of {string}') do |name|
+Given('estoy viendo el detalle de {string}') do |name|
   @app.open_product(name)
 end
 
-When('I look at the list of products') do
+When('observo la lista de productos') do
   @catalog_products = @app.product_names
 end
 
-Then('I should see exactly these products in the catalog:') do |table|
-  expected = table.hashes.map { |row| row['product'] }
+Then('debería ver exactamente estos productos en el catálogo:') do |table|
+  expected = table.hashes.map { |row| row['producto'] }
   expect(@catalog_products).to match_array(expected)
 end
 
-Given('I have added the following products to the cart:') do |table|
+Given('he agregado los siguientes productos al carrito:') do |table|
   table.hashes.each do |row|
-    @app.add_product(row['product'])
+    @app.add_product(row['producto'])
   end
 end
 
-Given('I have added the product {string} to the cart') do |name|
+Given('he agregado el producto {string} al carrito') do |name|
   @app.add_product(name)
 end
 
-When('I add the product {string} to the cart') do |name|
+When('agrego el producto {string} al carrito') do |name|
   @app.add_product(name)
 end
 
-Then('I should see the quantity {string} in the shopping cart icon') do |quantity|
+Then('debería ver la cantidad {string} en el icono del carrito de compras') do |quantity|
   expect(@app.cart_badge).to eq(quantity)
 end
 
-Then('I should not see any product quantity in the shopping cart icon') do
+Then('no debería ver ninguna cantidad de productos en el icono del carrito de compras') do
   expect(@app.cart_badge_visible?).to be(false)
 end
 
-When('I sort the products by {string}') do |option|
+When('ordeno los productos por {string}') do |option|
   @app.sort_by(option)
 end
 
-Then('the products should be ordered by {string}') do |order|
+Then('los productos deberían estar ordenados por {string}') do |order|
   case order
-  when 'name'
+  when 'nombre'
     names = @app.product_names
     expect(names).to eq(names.sort)
-  when 'price'
+  when 'precio'
     prices = @app.product_prices
     expect(prices).to eq(prices.sort)
   else
@@ -50,44 +50,44 @@ Then('the products should be ordered by {string}') do |order|
   end
 end
 
-Then('the catalog products should be ordered by price descending') do
+Then('los productos del catálogo deberían estar ordenados por precio de mayor a menor') do
   prices = @app.product_prices
   expect(prices).to eq(prices.sort.reverse)
 end
 
-Then('the first visible product should be {string}') do |first_item|
+Then('el primer producto visible debería ser {string}') do |first_item|
   expect(@app.product_names.first).to eq(first_item)
 end
 
-Then('the last visible product should be {string}') do |last_item|
+Then('el último producto visible debería ser {string}') do |last_item|
   expect(@app.product_names.last).to eq(last_item)
 end
 
-When('I open the detail of {string}') do |name|
+When('abro el detalle de {string}') do |name|
   @app.open_product(name)
 end
 
-Then('I should see the detail page for {string}') do |name|
+Then('debería ver la página de detalle de {string}') do |name|
   expect(@app.detail_name).to eq(name)
 end
 
-When('I add the product from the detail page') do
+When('agrego el producto desde la página de detalle') do
   @app.add_to_cart_detail
 end
 
-When('I go back to the products list') do
+When('vuelvo a la lista de productos') do
   @app.back_to_products
 end
 
-Then('the button for {string} in the catalog should display {string}') do |product_name, expected_text|
+Then('el botón de {string} en el catálogo debería mostrar {string}') do |product_name, expected_text|
   expect(@app.button_text_for_product(product_name)).to eq(expected_text)
 end
 
-When('I remove the product {string} from the catalog') do |product_name|
+When('quito el producto {string} del catálogo') do |product_name|
   @app.remove_from_catalog(product_name)
 end
 
-Then('all product catalog buttons should display {string}') do |expected_label|
+Then('todos los botones del catálogo de productos deberían mostrar {string}') do |expected_label|
   labels = @app.all_product_buttons
   expect(labels).to eq(Array.new(6, expected_label))
 end

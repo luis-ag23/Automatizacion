@@ -1,18 +1,18 @@
 @integrity @visual-regression
-Feature: Product pictures
-  In order to notice when a product picture is not displayed correctly
-  As a shopper
-  I want to see the product pictures as they were designed
+Feature: Imágenes de los productos
+  Para poder notar cuando una imagen de producto no se muestra correctamente
+  Como comprador
+  Quiero ver las imágenes de los productos tal como fueron diseñadas
 
-  Scenario: TC-15 - The product pictures are not the real ones for the problem user
-    Given I am on the login page
-    And I enter the username "problem_user" in the username field
-    And I enter the password "secret_sauce" in the password field
-    And I click the Login button
-    And I am on the products page
-    When I look at the product pictures
-    Then these products should show a placeholder picture instead:
-      | product                           |
+  Scenario: TC-15 - Las imágenes de los productos no son las reales para el usuario con problemas
+    Given estoy en la página de inicio de sesión
+    And ingreso el usuario "problem_user" en el campo de usuario
+    And ingreso la contraseña "secret_sauce" en el campo de contraseña
+    And hago clic en el botón de iniciar sesión
+    And estoy en la página de productos
+    When observo las imágenes de los productos
+    Then estos productos deberían mostrar una imagen de reemplazo en su lugar:
+      | producto                          |
       | Sauce Labs Backpack               |
       | Sauce Labs Bike Light             |
       | Sauce Labs Bolt T-Shirt           |

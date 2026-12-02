@@ -1,115 +1,115 @@
-Feature: Checkout
-  In order to receive my order
-  As a shopper who has signed in
-  I want to complete the purchase and see the confirmation
+Feature: Pago
+  Para poder recibir mi pedido
+  Como comprador que ha iniciado sesión
+  Quiero completar la compra y ver la confirmación
 
   Background:
-    Given I am on the login page
-    And I enter the username "standard_user" in the username field
-    And I enter the password "secret_sauce" in the password field
-    And I click the Login button
-    And I am on the products page
+    Given estoy en la página de inicio de sesión
+    And ingreso el usuario "standard_user" en el campo de usuario
+    And ingreso la contraseña "secret_sauce" en el campo de contraseña
+    And hago clic en el botón de iniciar sesión
+    And estoy en la página de productos
 
   @smoke
-  Scenario: Review the order total before paying
-    Given I have added the product "Sauce Labs Backpack" to the cart
-    And I open the shopping cart
-    And I start the checkout
-    And I fill in my delivery details with first name "Luisa", last name "Perez" and postal code "12345"
-    When I continue to the order overview
-    Then the item total should be "$29.99"
-    And the tax should be "$2.40"
-    And the total should be "$32.39"
+  Scenario: Revisar el total del pedido antes de pagar
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    And abro el carrito de compras
+    And inicio el pago
+    And completo mis datos de entrega con nombre "Luisa", apellido "Perez" y código postal "12345"
+    When continúo al resumen del pedido
+    Then el subtotal de los productos debería ser "$29.99"
+    And el impuesto debería ser "$2.40"
+    And el total debería ser "$32.39"
 
   @smoke
-  Scenario: Complete the purchase and see the confirmation
-    Given I have added the product "Sauce Labs Backpack" to the cart
-    And I open the shopping cart
-    And I start the checkout
-    And I fill in my delivery details with first name "Luisa", last name "Perez" and postal code "12345"
-    And I continue to the order overview
-    When I confirm my order
-    Then I should see the confirmation "Thank you for your order!"
+  Scenario: Completar la compra y ver la confirmación
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    And abro el carrito de compras
+    And inicio el pago
+    And completo mis datos de entrega con nombre "Luisa", apellido "Perez" y código postal "12345"
+    And continúo al resumen del pedido
+    When confirmo mi pedido
+    Then debería ver la confirmación "Thank you for your order!"
 
-  Scenario: Cancel the checkout from the overview
-    Given I have added the product "Sauce Labs Bike Light" to the cart
-    And I open the shopping cart
-    And I start the checkout
-    And I fill in my delivery details with first name "Luisa", last name "Perez" and postal code "12345"
-    And I continue to the order overview
-    When I cancel the checkout
-    Then I should see the products page
+  Scenario: Cancelar el pago desde el resumen
+    Given he agregado el producto "Sauce Labs Bike Light" al carrito
+    And abro el carrito de compras
+    And inicio el pago
+    And completo mis datos de entrega con nombre "Luisa", apellido "Perez" y código postal "12345"
+    And continúo al resumen del pedido
+    When cancelo el pago
+    Then debería ver la página de productos
 
   @resilience @session @independent
-  Scenario: TC-03 - The order summary is still there after refreshing the page
-    Given I have added the product "Sauce Labs Backpack" to the cart
-    And I go to the checkout information page
-    And I fill in my delivery details with first name "Carlos", last name "Santana" and postal code "28001"
-    And I continue to the order overview
-    When I refresh the page
-    Then I should still be on the order overview page
-    And the cart should contain the product "Sauce Labs Backpack"
+  Scenario: TC-03 - El resumen del pedido sigue ahí después de actualizar la página
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    And voy a la página de información de pago
+    And completo mis datos de entrega con nombre "Carlos", apellido "Santana" y código postal "28001"
+    And continúo al resumen del pedido
+    When actualizo la página
+    Then debería seguir en la página de resumen del pedido
+    And el carrito debería contener el producto "Sauce Labs Backpack"
 
   @validation @checkout @boundary @independent
-  Scenario Outline: TC-04 - The checkout asks me to complete the missing information
-    Given I have added the product "Sauce Labs Onesie" to the cart
-    And I go to the checkout information page
-    When I fill in my delivery details with first name "<first name>", last name "<last name>" and postal code "<postal code>"
-    And I continue to the next step
-    Then I should see the error message "<error>"
-    And I should remain on the checkout information page
-    And I should not see the order summary
+  Scenario Outline: TC-04 - El pago me pide completar la información faltante
+    Given he agregado el producto "Sauce Labs Onesie" al carrito
+    And voy a la página de información de pago
+    When completo mis datos de entrega con nombre "<nombre>", apellido "<apellido>" y código postal "<código postal>"
+    And continúo al siguiente paso
+    Then debería ver el mensaje de error "<error>"
+    And debería permanecer en la página de información de pago
+    And no debería ver el resumen del pedido
 
     Examples:
-      | first name | last name | postal code | error                          |
-      | Ana        |           | 45000       | Error: Last Name is required   |
-      | Roberto    | Gomez     |             | Error: Postal Code is required |
-      |            | Torres    | 28013       | Error: First Name is required  |
+      | nombre  | apellido | código postal | error                          |
+      | Ana     |          | 45000         | Error: Last Name is required   |
+      | Roberto | Gomez    |               | Error: Postal Code is required |
+      |         | Torres   | 28013         | Error: First Name is required  |
 
   @validation @checkout @data-integrity @independent
-  Scenario: TC-06 - Names with special characters and international postal codes are accepted
-    Given I have added the product "Sauce Labs Bolt T-Shirt" to the cart
-    And I go to the checkout information page
-    When I fill in my delivery details with first name "Jean-Luc", last name "O'Connor & Smith" and postal code "SW1A 1AA-90210"
-    And I continue to the next step
-    Then I should see the order summary
-    And I should see the payment method "SauceCard #31337"
-    And the total should be "$17.27"
+  Scenario: TC-06 - Se aceptan nombres con caracteres especiales y códigos postales internacionales
+    Given he agregado el producto "Sauce Labs Bolt T-Shirt" al carrito
+    And voy a la página de información de pago
+    When completo mis datos de entrega con nombre "Jean-Luc", apellido "O'Connor & Smith" y código postal "SW1A 1AA-90210"
+    And continúo al siguiente paso
+    Then debería ver el resumen del pedido
+    And debería ver el método de pago "SauceCard #31337"
+    And el total debería ser "$17.27"
 
   @business-rules @calculation @smoke @independent
-  Scenario: TC-10 - The item total, tax and final total are correct for several products
-    Given I have added the following products to the cart:
-      | product                 | price |
-      | Sauce Labs Backpack     | 29.99 |
-      | Sauce Labs Bike Light   | 9.99  |
-      | Sauce Labs Bolt T-Shirt | 15.99 |
-    And I advance through checkout with valid delivery details
-    Then the item total should be "$55.97"
-    And the tax should be "$4.48"
-    And the total should be "$60.45"
+  Scenario: TC-10 - El subtotal, el impuesto y el total final son correctos para varios productos
+    Given he agregado los siguientes productos al carrito:
+      | producto                | precio |
+      | Sauce Labs Backpack     | 29.99  |
+      | Sauce Labs Bike Light   | 9.99   |
+      | Sauce Labs Bolt T-Shirt | 15.99  |
+    And avanzo por el pago con datos de entrega válidos
+    Then el subtotal de los productos debería ser "$55.97"
+    And el impuesto debería ser "$4.48"
+    And el total debería ser "$60.45"
 
   @navigation @post-checkout @independent
-  Scenario: TC-12 - After completing an order I can return to the catalog
-    Given I have completed the purchase of "Sauce Labs Onesie"
-    When I go back to the products list
-    Then I should see the products page
-    And I should not see any product quantity in the shopping cart icon
-    And all product catalog buttons should display "Add to cart"
+  Scenario: TC-12 - Después de completar un pedido puedo volver al catálogo
+    Given he completado la compra de "Sauce Labs Onesie"
+    When vuelvo a la lista de productos
+    Then debería ver la página de productos
+    And no debería ver ninguna cantidad de productos en el icono del carrito de compras
+    And todos los botones del catálogo de productos deberían mostrar "Add to cart"
 
   @resilience @error-recovery @independent
-  Scenario: TC-13a - The checkout tells me which information is missing
-    Given I have added the product "Sauce Labs Backpack" to the cart
-    And I go to the checkout information page
-    When I continue to the next step without filling in my details
-    Then I should see the error message "Error: First Name is required"
-    And I should remain on the checkout information page
+  Scenario: TC-13a - El pago me indica qué información falta
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    And voy a la página de información de pago
+    When continúo al siguiente paso sin completar mis datos
+    Then debería ver el mensaje de error "Error: First Name is required"
+    And debería permanecer en la página de información de pago
 
   @resilience @error-recovery @independent
-  Scenario: TC-13b - I can continue after correcting the missing information
-    Given I have added the product "Sauce Labs Backpack" to the cart
-    And I go to the checkout information page
-    And I continue to the next step without filling in my details
-    When I fill in my delivery details with first name "Elena", last name "Torres" and postal code "28013"
-    And I continue to the next step
-    Then the error message should no longer be visible
-    And I should see the order summary
+  Scenario: TC-13b - Puedo continuar después de corregir la información faltante
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    And voy a la página de información de pago
+    And continúo al siguiente paso sin completar mis datos
+    When completo mis datos de entrega con nombre "Elena", apellido "Torres" y código postal "28013"
+    And continúo al siguiente paso
+    Then el mensaje de error ya no debería ser visible
+    And debería ver el resumen del pedido

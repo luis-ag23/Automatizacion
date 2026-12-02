@@ -1,20 +1,20 @@
-Feature: Menu
-  In order to move around the store and manage my session
-  As a shopper who has signed in
-  I want to use the menu at the top of the page
+Feature: Menú
+  Para poder moverme por la tienda y gestionar mi sesión
+  Como comprador que ha iniciado sesión
+  Quiero usar el menú en la parte superior de la página
 
   Background:
-    Given I am on the login page
-    And I enter the username "standard_user" in the username field
-    And I enter the password "secret_sauce" in the password field
-    And I click the Login button
-    And I am on the products page
+    Given estoy en la página de inicio de sesión
+    And ingreso el usuario "standard_user" en el campo de usuario
+    And ingreso la contraseña "secret_sauce" en el campo de contraseña
+    And hago clic en el botón de iniciar sesión
+    And estoy en la página de productos
 
   @smoke @navigation
-  Scenario: CA01a - Open the menu
-    When I open the menu
-    Then I should see these menu options:
-      | option          |
+  Scenario: CA01a - Abrir el menú
+    When abro el menú
+    Then debería ver estas opciones del menú:
+      | opción          |
       | All Items       |
       | Dynamic Catalog |
       | About           |
@@ -22,48 +22,48 @@ Feature: Menu
       | Reset App State |
 
   @smoke @navigation
-  Scenario: CA01b - Close the menu
-    Given I have the menu open
-    When I close the menu
-    Then I should not see the menu options
+  Scenario: CA01b - Cerrar el menú
+    Given tengo el menú abierto
+    When cierro el menú
+    Then no debería ver las opciones del menú
 
   @navigation
-  Scenario: CA02 - All Items takes me back to the products page
-    Given I am looking at the detail of "Sauce Labs Backpack"
-    When I open the menu
-    And I choose All Items in the menu
-    Then I should see the products page
+  Scenario: CA02 - "All Items" me lleva de vuelta a la página de productos
+    Given estoy viendo el detalle de "Sauce Labs Backpack"
+    When abro el menú
+    And elijo la opción "All Items" en el menú
+    Then debería ver la página de productos
 
   @navigation
-  Scenario: CA03 - About takes me to the Sauce Labs website
-    When I open the menu
-    And I choose About in the menu
-    Then I should be on the Sauce Labs website
+  Scenario: CA03 - "About" me lleva al sitio web de Sauce Labs
+    When abro el menú
+    And elijo la opción "About" en el menú
+    Then debería estar en el sitio web de Sauce Labs
 
   @smoke @state
-  Scenario: CA04a - Reset App State removes the product quantity from the cart icon
-    Given I add the product "Sauce Labs Backpack" to the cart
-    When I open the menu
-    And I choose Reset App State in the menu
-    Then I should not see any product quantity in the shopping cart icon
+  Scenario: CA04a - "Reset App State" quita la cantidad de productos del icono del carrito
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    When abro el menú
+    And elijo la opción "Reset App State" en el menú
+    Then no debería ver ninguna cantidad de productos en el icono del carrito de compras
 
   @smoke @state
-  Scenario: CA04b - Reset App State empties the cart
-    Given I add the product "Sauce Labs Backpack" to the cart
-    And I open the menu
-    And I choose Reset App State in the menu
-    When I open the shopping cart
-    Then the cart should be empty
+  Scenario: CA04b - "Reset App State" vacía el carrito
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    And abro el menú
+    And elijo la opción "Reset App State" en el menú
+    When abro el carrito de compras
+    Then el carrito debería estar vacío
 
   @smoke @security @session
-  Scenario: CA05 - Logout returns to the login page
-    When I open the menu
-    And I choose Logout in the menu
-    Then I should see the login page
+  Scenario: CA05 - "Logout" vuelve a la página de inicio de sesión
+    When abro el menú
+    And elijo la opción "Logout" en el menú
+    Then debería ver la página de inicio de sesión
 
   @security @session
-  Scenario: CA05b - After logout, the back button does not give access to the products page
-    Given I have signed out from the menu
-    When I use the browser's back button
-    Then I should see the login page
-    And I should not be able to see the list of products
+  Scenario: CA05b - Después de cerrar sesión, el botón de retroceder no da acceso a la página de productos
+    Given he cerrado sesión desde el menú
+    When uso el botón de retroceder del navegador
+    Then debería ver la página de inicio de sesión
+    And no debería poder ver la lista de productos

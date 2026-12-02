@@ -1,51 +1,51 @@
 require_relative '../support/constants'
 
-When('I open the menu') do
+When('abro el menú') do
   @app.open_menu
 end
 
-When('I close the menu') do
+When('cierro el menú') do
   @app.close_menu
 end
 
-Given('I have the menu open') do
+Given('tengo el menú abierto') do
   @app.open_menu
 end
 
-Then('I should see these menu options:') do |table|
-  expected = table.hashes.map { |row| row['option'] }
+Then('debería ver estas opciones del menú:') do |table|
+  expected = table.hashes.map { |row| row['opción'] }
   expect(@app.menu_options).to match_array(expected)
 end
 
-Then('I should not see the menu options') do
+Then('no debería ver las opciones del menú') do
   expect(@app.menu_closed?).to be(true)
 end
 
-When('I choose All Items in the menu') do
+When('elijo la opción "All Items" en el menú') do
   @app.click_all_items
 end
 
-When('I choose About in the menu') do
+When('elijo la opción "About" en el menú') do
   @app.click_about
 end
 
-When('I choose Reset App State in the menu') do
+When('elijo la opción "Reset App State" en el menú') do
   @app.reset_app_state
 end
 
-When('I choose Logout in the menu') do
+When('elijo la opción "Logout" en el menú') do
   @app.logout
 end
 
-Then('I should be on the Sauce Labs website') do
+Then('debería estar en el sitio web de Sauce Labs') do
   expect(@app.current_url).to start_with(SauceDemo::SAUCE_LABS_URL)
 end
 
-Given('I have signed out from the menu') do
+Given('he cerrado sesión desde el menú') do
   @app.open_menu
   @app.logout
 end
 
-When("I use the browser's back button") do
+When('uso el botón de retroceder del navegador') do
   @app.go_back
 end

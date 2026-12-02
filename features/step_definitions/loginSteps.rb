@@ -1,65 +1,65 @@
 require 'rspec/expectations'
 World(RSpec::Matchers)
 
-Given('I am on the login page') do
+Given('estoy en la página de inicio de sesión') do
   @app.open_login
 end
 
-Given('I am a visitor who has not signed in') do
+Given('soy un visitante que no ha iniciado sesión') do
   @app.open_login
 end
 
-Given('I enter the username {string} in the username field') do |username|
+Given('ingreso el usuario {string} en el campo de usuario') do |username|
   @login_username = username
   @app.enter_username(username)
 end
 
-Given('I enter the password {string} in the password field') do |password|
+Given('ingreso la contraseña {string} en el campo de contraseña') do |password|
   @login_password = password
   @app.enter_password(password)
 end
 
-Given('I click the Login button') do
+Given('hago clic en el botón de iniciar sesión') do
   @app.submit_login(@login_username, @login_password)
 end
 
-Then('I am on the products page') do
+Then('estoy en la página de productos') do
   expect(@app.products_page?(wait: 45)).to be(true)
 end
 
-When('I sign in with the username {string} and the password {string}') do |username, password|
+When('inicio sesión con el usuario {string} y la contraseña {string}') do |username, password|
   @app.login(username, password)
 end
 
-When('I try to open the products page directly') do
+When('intento abrir la página de productos directamente') do
   @app.visit_path('/inventory.html')
 end
 
-Then('I should see the login page') do
+Then('debería ver la página de inicio de sesión') do
   expect(@app).to be_login_page
 end
 
-Then('I should remain on the login page') do
+Then('debería permanecer en la página de inicio de sesión') do
   expect(@app).to be_login_page
 end
 
-Then('I should be taken back to the login page') do
+Then('deberían llevarme de vuelta a la página de inicio de sesión') do
   expect(@app).to be_login_page
 end
 
-Then('I should see the products page') do
+Then('debería ver la página de productos') do
   expect(@app.products_page?(wait: 45)).to be(true)
 end
 
-Then('I should see the error message {string}') do |message|
+Then('debería ver el mensaje de error {string}') do |message|
   expect(@app.error_message).to eq(message)
 end
 
-Then('I should not be able to see the list of products') do
+Then('no debería poder ver la lista de productos') do
   expect(@app).not_to be_products_page
 end
 
-Then('I should not be able to enter the store') do
+Then('no debería poder entrar a la tienda') do
   expect(@app).to be_login_page
   expect(@app).not_to be_products_page
 end

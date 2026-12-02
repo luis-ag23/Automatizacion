@@ -1,48 +1,48 @@
-When('I open the shopping cart') do
+When('abro el carrito de compras') do
   @app.open_cart
 end
 
-When('I remove the product {string} from the cart') do |name|
+When('quito el producto {string} del carrito') do |name|
   @app.remove_product(name)
 end
 
-Then('the cart should be empty') do
+Then('el carrito debería estar vacío') do
   expect(@app.cart_items).to be_empty
 end
 
-Then('the cart should contain {int} products') do |quantity|
+Then('el carrito debería contener {int} productos') do |quantity|
   expect(@app.cart_items.size).to eq(quantity)
 end
 
-Then('the cart should contain {string} and {string}') do |item1, item2|
+Then('el carrito debería contener {string} y {string}') do |item1, item2|
   expect(@app.cart_items).to match_array([item1, item2])
 end
 
-Then('the cart should contain exactly these products:') do |table|
-  expected = table.hashes.map { |row| row['product'] }
+Then('el carrito debería contener exactamente estos productos:') do |table|
+  expected = table.hashes.map { |row| row['producto'] }
   expect(@app.cart_items).to match_array(expected)
 end
 
-Then('the cart should contain the product {string}') do |product_name|
+Then('el carrito debería contener el producto {string}') do |product_name|
   expect(@app.cart_items).to include(product_name)
 end
 
-Then('I should see the product {string} in the cart') do |product_name|
+Then('debería ver el producto {string} en el carrito') do |product_name|
   expect(@app.cart_items).to include(product_name)
 end
 
-When('I continue shopping') do
+When('sigo comprando') do
   @app.continue_shopping
 end
 
-Given('I have an empty shopping cart') do
+Given('tengo un carrito de compras vacío') do
   expect(@app.cart_badge_visible?).to be(false)
 end
 
-When('I try to start the checkout') do
+When('intento iniciar el pago') do
   @app.start_checkout
 end
 
-Then('I cannot complete my purchase') do
+Then('no puedo completar mi compra') do
   expect(@app.finish_button_visible?).to be(false)
 end

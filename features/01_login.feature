@@ -1,55 +1,55 @@
-Feature: Login
-  In order to buy products online
-  As a Swag Labs shopper
-  I want to sign in with my credentials
+Feature: Inicio de sesión
+  Para poder comprar productos en línea
+  Como comprador de Swag Labs
+  Quiero iniciar sesión con mis credenciales
 
   @smoke
-  Scenario: Successful login with a standard user
-    Given I am on the login page
-    When I enter the username "standard_user" in the username field
-    And I enter the password "secret_sauce" in the password field
-    And I click the Login button
-    Then I should see the products page
-    And I should not see any product quantity in the shopping cart icon
+  Scenario: Inicio de sesión exitoso con un usuario estándar
+    Given estoy en la página de inicio de sesión
+    When ingreso el usuario "standard_user" en el campo de usuario
+    And ingreso la contraseña "secret_sauce" en el campo de contraseña
+    And hago clic en el botón de iniciar sesión
+    Then debería ver la página de productos
+    And no debería ver ninguna cantidad de productos en el icono del carrito de compras
 
   @validation
-  Scenario Outline: Login shows a clear message when the information is not valid
-    Given I am on the login page
-    When I sign in with the username "<user>" and the password "<password>"
-    Then I should see the error message "<error>"
-    And I should remain on the login page
-    And I should not be able to enter the store
+  Scenario Outline: El inicio de sesión muestra un mensaje claro cuando los datos no son válidos
+    Given estoy en la página de inicio de sesión
+    When inicio sesión con el usuario "<usuario>" y la contraseña "<contraseña>"
+    Then debería ver el mensaje de error "<error>"
+    And debería permanecer en la página de inicio de sesión
+    And no debería poder entrar a la tienda
 
     Examples:
-      | user            | password       | error                                                                     |
+      | usuario         | contraseña     | error                                                                     |
       | locked_out_user | secret_sauce   | Epic sadface: Sorry, this user has been locked out.                       |
       | standard_user   | wrong_password | Epic sadface: Username and password do not match any user in this service |
       |                 | secret_sauce   | Epic sadface: Username is required                                        |
       | standard_user   |                | Epic sadface: Password is required                                        |
 
   @security @unauthenticated @independent
-  Scenario: TC-01 - A visitor who has not signed in cannot open the products page directly
-    Given I am a visitor who has not signed in
-    When I try to open the products page directly
-    Then I should be taken back to the login page
-    And I should see the error message "Epic sadface: You can only access '/inventory.html' when you are logged in."
-    And I should not be able to see the list of products
+  Scenario: TC-01 - Un visitante que no ha iniciado sesión no puede abrir la página de productos directamente
+    Given soy un visitante que no ha iniciado sesión
+    When intento abrir la página de productos directamente
+    Then deberían llevarme de vuelta a la página de inicio de sesión
+    And debería ver el mensaje de error "Epic sadface: You can only access '/inventory.html' when you are logged in."
+    And no debería poder ver la lista de productos
 
   @performance @user-profile @independent
-  Scenario: TC-14 - A shopper with a slow account can still see the products page
-    Given I am on the login page
-    When I enter the username "performance_glitch_user" in the username field
-    And I enter the password "secret_sauce" in the password field
-    And I click the Login button
-    Then I should see the products page
+  Scenario: TC-14 - Un comprador con una cuenta lenta puede ver la página de productos
+    Given estoy en la página de inicio de sesión
+    When ingreso el usuario "performance_glitch_user" en el campo de usuario
+    And ingreso la contraseña "secret_sauce" en el campo de contraseña
+    And hago clic en el botón de iniciar sesión
+    Then debería ver la página de productos
 
   @performance @user-profile @independent
-  Scenario: TC-14b - A shopper with a slow account can still add a product to the cart
-    Given I am on the login page
-    And I enter the username "performance_glitch_user" in the username field
-    And I enter the password "secret_sauce" in the password field
-    And I click the Login button
-    And I am on the products page
-    When I add the product "Sauce Labs Backpack" to the cart
-    And I open the shopping cart
-    Then I should see the product "Sauce Labs Backpack" in the cart
+  Scenario: TC-14b - Un comprador con una cuenta lenta puede agregar un producto al carrito
+    Given estoy en la página de inicio de sesión
+    And ingreso el usuario "performance_glitch_user" en el campo de usuario
+    And ingreso la contraseña "secret_sauce" en el campo de contraseña
+    And hago clic en el botón de iniciar sesión
+    And estoy en la página de productos
+    When agrego el producto "Sauce Labs Backpack" al carrito
+    And abro el carrito de compras
+    Then debería ver el producto "Sauce Labs Backpack" en el carrito
