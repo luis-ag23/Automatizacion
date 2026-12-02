@@ -3,7 +3,6 @@ module SauceDemo
   SAUCE_LABS_URL = 'https://saucelabs.com/'.freeze
   SAUCE_LABS_ERROR_URL = 'https://saucelabs.com/error/404'.freeze
   ORDER_CONFIRMATION = 'Thank you for your order!'.freeze
-  SORT_ERROR_ALERT = 'Sorting is broken! This error has been reported to Backtrace.'.freeze
 
   STANDARD_CATALOG = {
     'Sauce Labs Backpack' => '$29.99',

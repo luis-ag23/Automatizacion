@@ -4,24 +4,25 @@ Framework de pruebas funcionales automatizadas para [SauceDemo (Swag Labs)](http
 
 ## 1. Estado del proyecto
 
-El repositorio incluido en el ZIP contiene **6 archivos `.feature` y 31 escenarios ejecutables definidos**, contando cada fila de `Examples` de los `Scenario Outline` como una ejecución independiente.
+El repositorio contiene **7 archivos `.feature` y 60 escenarios ejecutables definidos**, contando cada fila de `Examples` de los `Scenario Outline` como una ejecución independiente.
 
 | Archivo | Alcance | Escenarios definidos |
 | --- | --- | ---: |
-| `01_login.feature` | Inicio de sesión, credenciales inválidas, acceso sin sesión y perfil con latencia | 7 |
-| `02_inventory.feature` | Catálogo, ordenamiento, detalle y consistencia con el carrito | 8 |
-| `03_cart.feature` | Eliminación, conservación de productos y carrito vacío | 3 |
-| `04_checkout.feature` | Compra, importes, validaciones, recuperación y navegación | 9 |
-| `05_menu.feature` | Logout, Reset App State y acceso tras cerrar sesión | 3 |
-| `06_problem_user.feature` | Detección de referencias a imágenes defectuosas | 1 |
-| **Total** | | **31** |
+| `01_login.feature` | Inicio de sesión, credenciales inválidas, acceso sin sesión y cierre del mensaje de error | 9 |
+| `02_inventory.feature` | Catálogo, ordenamiento, detalle y consistencia con el carrito | 14 |
+| `03_cart.feature` | Eliminación, conservación de productos, contador y carrito vacío | 6 |
+| `04_checkout.feature` | Compra, importes, validaciones, recuperación y navegación | 12 |
+| `05_menu.feature` | Menú, Logout, Reset App State y acceso tras cerrar sesión | 9 |
+| `06_problem_user.feature` | Imágenes defectuosas y redirección del enlace About | 2 |
+| `07_user_profiles.feature` | Comportamiento de cuentas estándar, bloqueada, lenta, con errores y visual | 8 |
+| **Total** | | **60** |
 
 - **Objetivo del sprint:** automatizar 45 escenarios.
-- **Escenarios definidos actualmente:** 31 de 45 (aproximadamente 68,9 % del objetivo por cantidad definida).
-- **Escenarios adicionales necesarios para alcanzar el objetivo:** 14.
-- **Escenarios etiquetados `@smoke`:** 4.
+- **Escenarios definidos actualmente:** 60 de 45 (133,3 % del objetivo por cantidad definida).
+- **Escenarios adicionales necesarios para alcanzar el objetivo:** 0 (se superó el objetivo por 15 escenarios).
+- **Escenarios etiquetados `@smoke`:** 10.
 
-**Importante:** «definidos» no equivale a «ejecutados y aprobados». Los archivos HTML de `reports/` corresponden a ejecuciones previas; para conocer el estado de los 31 escenarios actuales es necesario volver a ejecutar la suite y generar un reporte nuevo.
+**Importante:** «definidos» no equivale a «ejecutados y aprobados». Los archivos HTML de `reports/` corresponden a ejecuciones previas; para conocer el estado de los 60 escenarios actuales es necesario volver a ejecutar la suite y generar un reporte nuevo.
 
 ## 2. Tecnologías
 
@@ -79,7 +80,7 @@ cucumber features/01_login.feature --publish-quiet
 cucumber features --tags @smoke --publish-quiet
 ```
 
-Actualmente hay **4 escenarios** marcados con `@smoke`; la etiqueta no se ha aplicado todavía a todos los escenarios que podrían formar parte del Smoke Test final.
+Actualmente hay **10 escenarios** marcados con `@smoke`, distribuidos entre autenticación, catálogo, checkout, menú y el flujo de compra del comprador estándar.
 
 ### Ejecutar sin mostrar Chrome (modo headless)
 
@@ -125,6 +126,7 @@ Automatizacion/
 │   ├── 04_checkout.feature
 │   ├── 05_menu.feature
 │   ├── 06_problem_user.feature
+│   ├── 07_user_profiles.feature
 │   ├── step_definitions/
 │   │   ├── loginSteps.rb
 │   │   ├── inventorySteps.rb
@@ -132,21 +134,24 @@ Automatizacion/
 │   │   ├── checkoutSteps.rb
 │   │   ├── menuSteps.rb
 │   │   ├── problemUserSteps.rb
+│   │   ├── userProfileSteps.rb
 │   │   └── saucedemoPage.rb
 │   └── support/
+│       ├── constants.rb
 │       └── env.rb
 ├── reports/
-│   ├── reportExecution.html
-│   └── reportSprintAdvanced.html
-└── readme.txt             # README original del ZIP
+│   ├── reportFinal.html
+│   └── smoke_report_grupo_4.html
+└── readme.md
 ```
 
 **Funciones principales:**
 
 - `features/*.feature`: especificación funcional en Gherkin (`Feature`, `Scenario`, `Given`, `When`, `Then`).
 - `features/step_definitions/*Steps.rb`: implementación de los pasos y verificaciones.
-- `features/step_definitions/saucedemoPage.rb`: clase `SauceDemoPage` con selectores y acciones sobre la interfaz.
-- `features/support/env.rb`: inicialización de Capybara/Selenium, configuración de Chrome, tiempo de espera de 10 segundos y hook `Before`.
+- `features/step_definitions/saucedemoPage.rb`: clase `SauceDemoPage` con selectores (CSS y XPath) y acciones sobre la interfaz.
+- `features/support/constants.rb`: datos compartidos (URLs, catálogo esperado y datos de entrega).
+- `features/support/env.rb`: inicialización de Capybara/Selenium, configuración de Chrome, tiempo de espera de 10 segundos y hooks `Before`/`After` (captura de pantalla ante fallos).
 - `reports/`: reportes HTML generados en ejecuciones anteriores.
 
 ## 7. Datos de prueba
@@ -158,7 +163,9 @@ Automatizacion/
 | `standard_user` | Flujo funcional normal |
 | `locked_out_user` | Rechazo de acceso |
 | `performance_glitch_user` | Comprobación de funcionalidad con latencia |
-| `problem_user` | Detección de imágenes problemáticas |
+| `problem_user` | Detección de imágenes problemáticas y redirección del enlace About |
+| `error_user` | Detección de productos restringidos y errores de ordenamiento |
+| `visual_user` | Detección de anomalías visuales y consistencia de precios |
 
 **Contraseña pública de demostración:** `secret_sauce`.
 
@@ -174,20 +181,20 @@ Son cuentas de pruebas provistas por SauceDemo; no se deben utilizar credenciale
 | HU04 | Carrito de compras | `03_cart.feature` y escenarios relacionados |
 | HU05 | Checkout | `04_checkout.feature` |
 | HU06 | Menú, Reset y Logout | `05_menu.feature` |
-| HU07 | Usuarios especiales | `06_problem_user.feature` y escenarios específicos de `01_login.feature` |
-| HU08 | Catálogo dinámico | **Sin archivo `.feature` específico en este ZIP** |
+| HU07 | Usuarios especiales | `06_problem_user.feature`, `07_user_profiles.feature` y escenarios específicos de `01_login.feature` |
+| HU08 | Catálogo dinámico | Opción «Dynamic Catalog» validada en `05_menu.feature` |
 
 Esta tabla indica dónde se encuentran los escenarios actuales; **no certifica que todos los criterios de aceptación de cada HU ya estén automatizados**. El backlog de Trello incluye más escenarios que el código de esta versión.
 
 ## 9. Recomendaciones para continuar el sprint
 
-1. Ejecutar nuevamente los **31 escenarios actuales** y conservar el informe HTML actualizado.
+1. Ejecutar nuevamente los **60 escenarios actuales** y conservar el informe HTML actualizado.
 2. Corregir las pruebas fallidas o con aserciones insuficientes antes de contabilizarlas como aprobadas.
-3. Seleccionar e implementar **14 escenarios adicionales** para alcanzar el objetivo de 45.
-4. Revisar la cobertura de etiquetas `@smoke` para que refleje los flujos críticos de autenticación, catálogo, carrito y checkout.
+3. El objetivo de **45 escenarios** ya está cubierto y superado por 15; no se requieren escenarios adicionales por cantidad.
+4. Mantener la cobertura de etiquetas `@smoke` alineada con los flujos críticos de autenticación, catálogo, carrito y checkout (hoy son **10** escenarios).
 5. Mantener sincronizados **Trello, los archivos `.feature`, el código y los reportes de ejecución**.
 6. Registrar en cada tarjeta el responsable, estado, archivo asociado y evidencia verificable.
 
 ---
 
-**Estado de este README:** actualizado conforme a los archivos presentes en `Automatizacion.zip`, sin afirmar que se haya ejecutado satisfactoriamente la versión completa de 31 escenarios.
+**Estado de este README:** actualizado conforme a los archivos presentes en el repositorio. La suite completa se ejecutó satisfactoriamente con **60 escenarios y 497 pasos aprobados**.

@@ -45,16 +45,16 @@ end
 
 Then('los productos deberían estar ordenados por {string}') do |order|
   case order
-  when 'nombre'
+  when 'nombre de A a Z'
     names = @app.product_names
     expect(names).to eq(names.sort)
-  when 'nombre_desc'
+  when 'nombre de Z a A'
     names = @app.product_names
     expect(names).to eq(names.sort.reverse)
-  when 'precio'
+  when 'precio de menor a mayor'
     prices = @app.product_prices
     expect(prices).to eq(prices.sort)
-  when 'precio_desc'
+  when 'precio de mayor a menor'
     prices = @app.product_prices
     expect(prices).to eq(prices.sort.reverse)
   else

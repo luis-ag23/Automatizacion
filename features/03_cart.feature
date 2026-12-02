@@ -54,7 +54,10 @@ Feature: Carrito de compras
     And agrego el producto "Sauce Labs Onesie" al carrito
     And abro el carrito de compras
     And quito el producto "Sauce Labs Bolt T-Shirt" del carrito
-    Then el contador del carrito debería coincidir con la cantidad real de 2 productos
+    Then el contador del carrito debería coincidir con la cantidad real de 2 productos:
+      | producto            |
+      | Sauce Labs Backpack |
+      | Sauce Labs Onesie   |
 
   @edge-case @empty-state @independent
   Scenario: TC-11 - Un carrito vacío no permite completar un pedido

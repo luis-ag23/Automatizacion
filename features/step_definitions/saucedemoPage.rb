@@ -188,18 +188,18 @@ class SauceDemoPage
 
   def select_sort_capturing_alert(option)
     sort_by(option)
-    sleep 0.3
-    alert = @session.driver.browser.switch_to.alert
-    text = alert.text
-    alert.accept
-    text
-  rescue Selenium::WebDriver::Error::NoSuchAlertError
-    nil
-  rescue Selenium::WebDriver::Error::UnexpectedAlertOpenError
-    alert = @session.driver.browser.switch_to.alert
-    text = alert.text
-    alert.accept
-    text
+    deadline = Time.now + Capybara.default_max_wait_time
+
+    loop do
+      alert = @session.driver.browser.switch_to.alert
+      text = alert.text
+      alert.accept
+      return text
+    rescue Selenium::WebDriver::Error::NoSuchAlertError
+      return nil if Time.now > deadline
+
+      sleep 0.1
+    end
   end
 
   def try_add_product(name)
@@ -255,10 +255,6 @@ class SauceDemoPage
 
   def click_about
     @session.find('#about_sidebar_link').click
-  end
-
-  def about_href
-    @session.find('#about_sidebar_link')[:href]
   end
 
   def current_url

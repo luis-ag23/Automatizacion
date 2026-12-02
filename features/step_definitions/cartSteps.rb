@@ -10,8 +10,10 @@ When('elimino todos los productos del carrito') do
   @app.remove_all_cart_items
 end
 
-Then('el contador del carrito debería coincidir con la cantidad real de {int} productos') do |expected_count|
+Then('el contador del carrito debería coincidir con la cantidad real de {int} productos:') do |expected_count, table|
+  expected_products = table.hashes.map { |row| row['producto'] }
   expect(@app.cart_badge).to eq(expected_count.to_s)
+  expect(@app.cart_items).to match_array(expected_products)
   expect(@app.cart_items.size).to eq(expected_count)
 end
 

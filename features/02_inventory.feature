@@ -30,11 +30,11 @@ Feature: Catálogo de productos
     Then los productos deberían estar ordenados por "<orden>"
 
     Examples:
-      | opción              | orden       |
-      | Name (A to Z)       | nombre      |
-      | Name (Z to A)       | nombre_desc |
-      | Price (low to high) | precio      |
-      | Price (high to low) | precio_desc |
+      | opción              | orden                   |
+      | Name (A to Z)       | nombre de A a Z         |
+      | Name (Z to A)       | nombre de Z a A         |
+      | Price (low to high) | precio de menor a mayor |
+      | Price (high to low) | precio de mayor a menor |
 
   Scenario: Ver el detalle de un producto
     When abro el detalle de "Sauce Labs Backpack"
@@ -88,4 +88,4 @@ Feature: Catálogo de productos
     And agrego el producto "Sauce Labs Onesie" al carrito
     Then debería ver la cantidad "1" en el icono del carrito de compras
     And la opción de orden seleccionada debería seguir siendo "Price (low to high)"
-    And los productos deberían estar ordenados por "precio"
+    And los productos deberían estar ordenados por "precio de menor a mayor"
