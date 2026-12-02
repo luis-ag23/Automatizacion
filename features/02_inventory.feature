@@ -12,14 +12,14 @@ Feature: Catálogo de productos
 
   Scenario: El catálogo muestra los seis productos
     When observo la lista de productos
-    Then debería ver exactamente estos productos en el catálogo:
-      | producto                          |
-      | Sauce Labs Backpack               |
-      | Sauce Labs Bike Light             |
-      | Sauce Labs Bolt T-Shirt           |
-      | Sauce Labs Fleece Jacket          |
-      | Sauce Labs Onesie                 |
-      | Test.allTheThings() T-Shirt (Red) |
+    Then debería ver exactamente estos productos y precios en el catálogo:
+      | producto                          | precio |
+      | Sauce Labs Backpack               | $29.99 |
+      | Sauce Labs Bike Light             | $9.99  |
+      | Sauce Labs Bolt T-Shirt           | $15.99 |
+      | Sauce Labs Fleece Jacket          | $49.99 |
+      | Sauce Labs Onesie                 | $7.99  |
+      | Test.allTheThings() T-Shirt (Red) | $15.99 |
 
   Scenario: Agregar un producto al carrito desde el catálogo
     When agrego el producto "Sauce Labs Backpack" al carrito
@@ -30,9 +30,11 @@ Feature: Catálogo de productos
     Then los productos deberían estar ordenados por "<orden>"
 
     Examples:
-      | opción              | orden  |
-      | Name (A to Z)       | nombre |
-      | Price (low to high) | precio |
+      | opción              | orden       |
+      | Name (A to Z)       | nombre      |
+      | Name (Z to A)       | nombre_desc |
+      | Price (low to high) | precio      |
+      | Price (high to low) | precio_desc |
 
   Scenario: Ver el detalle de un producto
     When abro el detalle de "Sauce Labs Backpack"
@@ -79,3 +81,11 @@ Feature: Catálogo de productos
     When ordeno los productos por "Name (Z to A)"
     Then el primer producto visible debería ser "Test.allTheThings() T-Shirt (Red)"
     And el último producto visible debería ser "Sauce Labs Backpack"
+
+  @ui-consistency @sorting @independent
+  Scenario: CA06 - Agregar un producto al carrito actualiza el contador y conserva el orden seleccionado
+    When ordeno los productos por "Price (low to high)"
+    And agrego el producto "Sauce Labs Onesie" al carrito
+    Then debería ver la cantidad "1" en el icono del carrito de compras
+    And la opción de orden seleccionada debería seguir siendo "Price (low to high)"
+    And los productos deberían estar ordenados por "precio"

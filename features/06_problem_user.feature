@@ -19,3 +19,14 @@ Feature: Imágenes de los productos
       | Sauce Labs Fleece Jacket          |
       | Sauce Labs Onesie                 |
       | Test.allTheThings() T-Shirt (Red) |
+
+  @navigation @problem-user
+  Scenario: CA03 - El enlace About de problem_user redirige a la página de error 404
+    Given estoy en la página de inicio de sesión
+    And ingreso el usuario "problem_user" en el campo de usuario
+    And ingreso la contraseña "secret_sauce" en el campo de contraseña
+    And hago clic en el botón de iniciar sesión
+    And estoy en la página de productos
+    When abro el menú
+    And elijo la opción "About" en el menú
+    Then debería ser redirigido a la página 404 de Sauce Labs

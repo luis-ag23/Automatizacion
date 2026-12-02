@@ -27,6 +27,13 @@ Feature: Inicio de sesión
       |                 | secret_sauce   | Epic sadface: Username is required                                        |
       | standard_user   |                | Epic sadface: Password is required                                        |
 
+  @validation
+  Scenario: CA06 - El mensaje de error de inicio de sesión puede cerrarse
+    Given estoy en la página de inicio de sesión
+    When inicio sesión con el usuario "standard_user" y la contraseña "wrong_password"
+    And cierro el mensaje de error de inicio de sesión
+    Then el mensaje de error de inicio de sesión ya no debería ser visible
+
   @security @unauthenticated @independent
   Scenario: TC-01 - Un visitante que no ha iniciado sesión no puede abrir la página de productos directamente
     Given soy un visitante que no ha iniciado sesión

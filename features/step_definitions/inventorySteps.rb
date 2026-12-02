@@ -4,11 +4,17 @@ end
 
 When('observo la lista de productos') do
   @catalog_products = @app.product_names
+  @catalog_entries = @app.product_catalog_entries
 end
 
 Then('debería ver exactamente estos productos en el catálogo:') do |table|
   expected = table.hashes.map { |row| row['producto'] }
   expect(@catalog_products).to match_array(expected)
+end
+
+Then('debería ver exactamente estos productos y precios en el catálogo:') do |table|
+  actual = @catalog_entries.map { |entry| { 'producto' => entry['product'], 'precio' => entry['price'] } }
+  expect(actual).to match_array(table.hashes)
 end
 
 Given('he agregado los siguientes productos al carrito:') do |table|
@@ -42,12 +48,22 @@ Then('los productos deberían estar ordenados por {string}') do |order|
   when 'nombre'
     names = @app.product_names
     expect(names).to eq(names.sort)
+  when 'nombre_desc'
+    names = @app.product_names
+    expect(names).to eq(names.sort.reverse)
   when 'precio'
     prices = @app.product_prices
     expect(prices).to eq(prices.sort)
+  when 'precio_desc'
+    prices = @app.product_prices
+    expect(prices).to eq(prices.sort.reverse)
   else
-    raise "Unknown order: #{order}"
+    raise "Orden desconocido: #{order}"
   end
+end
+
+Then('la opción de orden seleccionada debería seguir siendo {string}') do |expected_option|
+  expect(@app.selected_sort_option).to eq(expected_option)
 end
 
 Then('los productos del catálogo deberían estar ordenados por precio de mayor a menor') do

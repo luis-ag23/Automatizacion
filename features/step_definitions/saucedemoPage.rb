@@ -19,11 +19,15 @@ class SauceDemoPage
   end
 
   def enter_username(username)
-    @session.find('[data-test="username"]').set(username)
+    field = @session.find('[data-test="username"]')
+    field.set(username)
+    field.set(username) if !username.to_s.empty? && field.value != username
   end
 
   def enter_password(password)
-    @session.find('[data-test="password"]').set(password)
+    field = @session.find('[data-test="password"]')
+    field.set(password)
+    field.set(password) if !password.to_s.empty? && field.value != password
   end
 
   def click_login
@@ -45,13 +49,21 @@ class SauceDemoPage
   end
 
   def submit_login(username, password)
-    2.times do |attempt|
+    3.times do |attempt|
       open_login if attempt.positive?
 
       enter_username(username)
       enter_password(password)
       click_login
-      return if wait_for_login_outcome(30)
+      if wait_for_login_outcome(30)
+        return true if products_page?(wait: 0)
+
+        username_was_not_submitted = error_message == 'Epic sadface: Username is required' &&
+          !username.to_s.empty? && !password.to_s.empty?
+        next if username_was_not_submitted
+
+        return true
+      end
 
       if login_page?(wait: 0) && !has_error_message?(wait: 0)
         enter_username(username)
@@ -106,6 +118,10 @@ class SauceDemoPage
     @session.find('[data-test="error"]').text.strip
   end
 
+  def dismiss_error_message
+    @session.find('[data-test="error-button"]').click
+  end
+
   def products_page?(wait: Capybara.default_max_wait_time)
     @session.has_css?('[data-test="inventory-list"]', wait: wait) &&
       @session.has_css?('.title', text: 'Products', wait: wait)
@@ -117,6 +133,15 @@ class SauceDemoPage
 
   def product_prices
     @session.all('[data-test="inventory-item-price"]').map { |price| price.text.delete('$').to_f }
+  end
+
+  def product_catalog_entries
+    @session.all('[data-test="inventory-item"]').map do |item|
+      {
+        'product' => item.find('[data-test="inventory-item-name"]').text.strip,
+        'price' => item.find('[data-test="inventory-item-price"]').text.strip
+      }
+    end
   end
 
   def add_product(name)
@@ -157,6 +182,31 @@ class SauceDemoPage
     @session.find('select.product_sort_container').select(option)
   end
 
+  def selected_sort_option
+    @session.find('select.product_sort_container').find('option:checked').text.strip
+  end
+
+  def select_sort_capturing_alert(option)
+    sort_by(option)
+    sleep 0.3
+    alert = @session.driver.browser.switch_to.alert
+    text = alert.text
+    alert.accept
+    text
+  rescue Selenium::WebDriver::Error::NoSuchAlertError
+    nil
+  rescue Selenium::WebDriver::Error::UnexpectedAlertOpenError
+    alert = @session.driver.browser.switch_to.alert
+    text = alert.text
+    alert.accept
+    text
+  end
+
+  def try_add_product(name)
+    @session.find('[data-test="inventory-item"]', text: name)
+            .find('button.btn_inventory').click
+  end
+
   def open_product(name)
     item = @session.find('[data-test="inventory-item"]', text: name)
     item.find('[data-test$="-title-link"]').click
@@ -172,6 +222,13 @@ class SauceDemoPage
 
   def open_menu
     @session.find('#react-burger-menu-btn').click
+    return if @session.has_css?(
+      '#react-burger-cross-btn',
+      visible: true,
+      wait: Capybara.default_max_wait_time
+    )
+
+    @session.execute_script('arguments[0].click()', @session.find('#react-burger-menu-btn'))
     @session.find('#react-burger-cross-btn', visible: true, wait: Capybara.default_max_wait_time)
   end
 
@@ -198,6 +255,10 @@ class SauceDemoPage
 
   def click_about
     @session.find('#about_sidebar_link').click
+  end
+
+  def about_href
+    @session.find('#about_sidebar_link')[:href]
   end
 
   def current_url
@@ -254,6 +315,20 @@ class SauceDemoPage
 
   def remove_product(name)
     cart_row(name).find('button[data-test^="remove-"]').click
+  end
+
+  def remove_all_cart_items
+    while @session.has_css?('.cart_item button[data-test^="remove-"]', wait: 1)
+      @session.first('.cart_item button[data-test^="remove-"]').click
+    end
+  end
+
+  def cart_item_prices
+    @session.find('.cart_list', wait: Capybara.default_max_wait_time)
+    @session.all('.cart_item').each_with_object({}) do |row, prices|
+      name = row.find('[data-test="inventory-item-name"]').text.strip
+      prices[name] = row.find('[data-test="inventory-item-price"]').text.strip
+    end
   end
 
   def continue_shopping
@@ -375,5 +450,15 @@ class SauceDemoPage
 
   def finish_button_visible?
     @session.has_css?('[data-test="finish"]', wait: 1)
+  end
+
+  def visual_anomalies
+    @session.evaluate_script(<<~JS)
+      {
+        cart_visual_failure: !!document.querySelector('#shopping_cart_container.visual_failure'),
+        misaligned_titles: document.querySelectorAll('.inventory_item_name.align_right').length,
+        misaligned_buttons: document.querySelectorAll('.btn_inventory_misaligned').length
+      }
+    JS
   end
 end

@@ -17,12 +17,22 @@ Feature: Carrito de compras
     Then el carrito debería estar vacío
     And no debería ver ninguna cantidad de productos en el icono del carrito de compras
 
+  @cart @independent
+  Scenario: CA04 - Al eliminar todos los productos el carrito queda vacío y desaparece el contador
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    And he agregado el producto "Sauce Labs Bike Light" al carrito
+    And abro el carrito de compras
+    When elimino todos los productos del carrito
+    Then el carrito debería estar vacío
+    And no debería ver ninguna cantidad de productos en el icono del carrito de compras
+
   Scenario: Seguir comprando mantiene los productos en el carrito
     Given he agregado el producto "Sauce Labs Backpack" al carrito
     And he agregado el producto "Sauce Labs Bike Light" al carrito
     And abro el carrito de compras
     When sigo comprando
-    Then debería ver la cantidad "2" en el icono del carrito de compras
+    Then debería ver la página de productos
+    And debería ver la cantidad "2" en el icono del carrito de compras
 
   Scenario: El carrito conserva mis productos cuando vuelvo
     Given he agregado el producto "Sauce Labs Backpack" al carrito
@@ -34,6 +44,17 @@ Feature: Carrito de compras
       | producto              |
       | Sauce Labs Backpack   |
       | Sauce Labs Bike Light |
+
+  @cart @independent
+  Scenario: CA06 - El contador coincide con la cantidad real tras múltiples incorporaciones y eliminaciones
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    And he agregado el producto "Sauce Labs Bike Light" al carrito
+    And he agregado el producto "Sauce Labs Bolt T-Shirt" al carrito
+    When quito el producto "Sauce Labs Bike Light" del catálogo
+    And agrego el producto "Sauce Labs Onesie" al carrito
+    And abro el carrito de compras
+    And quito el producto "Sauce Labs Bolt T-Shirt" del carrito
+    Then el contador del carrito debería coincidir con la cantidad real de 2 productos
 
   @edge-case @empty-state @independent
   Scenario: TC-11 - Un carrito vacío no permite completar un pedido

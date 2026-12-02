@@ -1,3 +1,5 @@
+require_relative '../support/constants'
+
 When('observo las imágenes de los productos') do
   @product_images = @app.product_image_states
 end
@@ -9,4 +11,8 @@ Then('estos productos deberían mostrar una imagen de reemplazo en su lugar:') d
     expect(image['rendered']).to be(true), "La imagen de #{product_name} no se muestra"
     expect(image['placeholder']).to be(true), "Se muestra la imagen real de #{product_name}"
   end
+end
+
+Then('debería ser redirigido a la página 404 de Sauce Labs') do
+  expect(@app.current_url).to start_with(SauceDemo::SAUCE_LABS_ERROR_URL)
 end

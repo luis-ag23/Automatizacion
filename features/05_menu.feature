@@ -67,3 +67,11 @@ Feature: Menú
     When uso el botón de retroceder del navegador
     Then debería ver la página de inicio de sesión
     And no debería poder ver la lista de productos
+
+  @security @session
+  Scenario: CA05c - Después de cerrar sesión, el acceso directo a páginas privadas queda bloqueado
+    Given he cerrado sesión desde el menú
+    When intento abrir la página de productos directamente
+    Then deberían llevarme de vuelta a la página de inicio de sesión
+    And debería ver el mensaje de error "Epic sadface: You can only access '/inventory.html' when you are logged in."
+    And no debería poder ver la lista de productos

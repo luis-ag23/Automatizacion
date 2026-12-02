@@ -63,3 +63,11 @@ Then('no debería poder entrar a la tienda') do
   expect(@app).to be_login_page
   expect(@app).not_to be_products_page
 end
+
+When('cierro el mensaje de error de inicio de sesión') do
+  @app.dismiss_error_message
+end
+
+Then('el mensaje de error de inicio de sesión ya no debería ser visible') do
+  expect(@app.has_error_message?(wait: 1)).to be(false)
+end
