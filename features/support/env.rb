@@ -9,6 +9,31 @@ World(RSpec::Matchers)
 
 Selenium::WebDriver.logger.level = :error
 
+# Read the formatter bundle in binary mode so Windows does not stop at Ctrl+Z.
+formatter_spec = Gem.loaded_specs['cucumber-html-formatter']
+if formatter_spec
+  formatter_path = formatter_spec.full_gem_path
+  script_path = File.join(formatter_path, 'assets', 'main.js')
+  loader_path = File.join(formatter_path, 'lib', 'cucumber', 'html_formatter', 'assets_loader.rb')
+
+  if File.file?(script_path) && File.file?(loader_path) &&
+      File.read(script_path).bytesize < File.size(script_path)
+    require 'cucumber/html_formatter/assets_loader'
+
+    module Cucumber
+      module HTMLFormatter
+        class AssetsLoader
+          def self.script
+            formatter_path = Gem.loaded_specs.fetch('cucumber-html-formatter').full_gem_path
+            script_path = File.join(formatter_path, 'assets', 'main.js')
+            File.binread(script_path).force_encoding(Encoding::UTF_8)
+          end
+        end
+      end
+    end
+  end
+end
+
 # Chrome 158+ rejects the CDP call with origin '*' used by Capybara 3.40 in
 # reset!, so we keep the same cleanup without that command.
 module Capybara::Selenium::Driver::ChromeDriver
