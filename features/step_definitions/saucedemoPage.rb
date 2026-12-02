@@ -20,14 +20,38 @@ class SauceDemoPage
 
   def enter_username(username)
     field = @session.find('[data-test="username"]')
-    field.set(username)
-    field.set(username) if !username.to_s.empty? && field.value != username
+    set_field_persistently(field, username)
   end
 
   def enter_password(password)
     field = @session.find('[data-test="password"]')
-    field.set(password)
-    field.set(password) if !password.to_s.empty? && field.value != password
+    set_field_persistently(field, password)
+  end
+
+  # Las cuentas lentas de SauceDemo pueden limpiar un campo justo después de
+  # escribirlo. Este helper re-escribe el valor hasta que se quede estable en el
+  # DOM, evitando enviar credenciales vacías.
+  def set_field_persistently(field, value)
+    return if value.to_s.empty?
+
+    deadline = Time.now + 5
+    loop do
+      begin
+        return if field.value == value
+        field.set(value)
+      rescue StandardError
+        # El elemento puede haberse vuelto stale; lo buscamos de nuevo.
+        begin
+          field = @session.find(field.path)
+        rescue StandardError
+          return unless Time.now > deadline
+        end
+        next
+      end
+      break if Time.now > deadline
+
+      sleep 0.1
+    end
   end
 
   def click_login
