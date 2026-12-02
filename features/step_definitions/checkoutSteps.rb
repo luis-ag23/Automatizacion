@@ -1,3 +1,5 @@
+require_relative '../support/constants'
+
 When('I start the checkout') do
   @app.start_checkout
 end
@@ -22,7 +24,8 @@ end
 Given('I advance through checkout with valid delivery details') do
   @app.open_cart
   @app.start_checkout
-  @app.fill_checkout('Test', 'User', '12345')
+  delivery = SauceDemo::VALID_DELIVERY
+  @app.fill_checkout(delivery[:first_name], delivery[:last_name], delivery[:postal_code])
   @app.continue_checkout
 end
 
@@ -58,9 +61,8 @@ Then('the total should be {string}') do |amount|
   expect(@app.summary_value('total-label')).to eq(amount)
 end
 
-Then('I should see the item total and the payment information') do
-  expect(@app.summary_value('subtotal-label')).not_to be_empty
-  expect(@app.summary_value('total-label')).not_to be_empty
+Then('I should see the payment method {string}') do |method|
+  expect(@app.payment_information).to eq(method)
 end
 
 When('I confirm my order') do
@@ -79,10 +81,11 @@ Given('I have completed the purchase of {string}') do |product_name|
   @app.add_product(product_name)
   @app.open_cart
   @app.start_checkout
-  @app.fill_checkout('Test', 'User', '12345')
+  delivery = SauceDemo::VALID_DELIVERY
+  @app.fill_checkout(delivery[:first_name], delivery[:last_name], delivery[:postal_code])
   @app.continue_checkout
   @app.finish_checkout
-  expect(@app.confirmation_message).to eq('Thank you for your order!')
+  expect(@app.confirmation_message).to eq(SauceDemo::ORDER_CONFIRMATION)
 end
 
 When('I continue to the next step without filling in my details') do

@@ -30,7 +30,10 @@ Feature: Shopping cart
     And I open the shopping cart
     And I continue shopping
     When I open the shopping cart
-    Then the cart should contain 2 products
+    Then the cart should contain exactly these products:
+      | product               |
+      | Sauce Labs Backpack   |
+      | Sauce Labs Bike Light |
 
   @edge-case @empty-state @independent
   Scenario: TC-11 - An empty cart does not allow completing an order

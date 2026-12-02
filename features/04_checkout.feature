@@ -73,7 +73,8 @@ Feature: Checkout
     When I fill in my delivery details with first name "Jean-Luc", last name "O'Connor & Smith" and postal code "SW1A 1AA-90210"
     And I continue to the next step
     Then I should see the order summary
-    And I should see the item total and the payment information
+    And I should see the payment method "SauceCard #31337"
+    And the total should be "$17.27"
 
   @business-rules @calculation @smoke @independent
   Scenario: TC-10 - The item total, tax and final total are correct for several products

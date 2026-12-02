@@ -1,3 +1,5 @@
+require_relative '../support/constants'
+
 When('I open the menu') do
   @app.open_menu
 end
@@ -10,8 +12,9 @@ Given('I have the menu open') do
   @app.open_menu
 end
 
-Then('I should see the menu options') do
-  expect(@app.menu_open?).to be(true)
+Then('I should see these menu options:') do |table|
+  expected = table.hashes.map { |row| row['option'] }
+  expect(@app.menu_options).to match_array(expected)
 end
 
 Then('I should not see the menu options') do
@@ -35,7 +38,7 @@ When('I choose Logout in the menu') do
 end
 
 Then('I should be on the Sauce Labs website') do
-  expect(@app.current_url).to start_with('https://saucelabs.com/')
+  expect(@app.current_url).to start_with(SauceDemo::SAUCE_LABS_URL)
 end
 
 Given('I have signed out from the menu') do

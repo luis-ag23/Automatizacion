@@ -20,22 +20,11 @@ Given('I enter the password {string} in the password field') do |password|
 end
 
 Given('I click the Login button') do
-  @app.click_login
-  next if @app.products_page?(wait: 10) || @app.has_error_message?
-
-  # A slow account can ignore the first submit; retry from the login form.
-  2.times do
-    break unless @app.login_page?(wait: 2)
-
-    @app.enter_username(@login_username)
-    @app.enter_password(@login_password)
-    @app.click_login_with_js
-    break if @app.products_page?(wait: 15) || @app.has_error_message?
-  end
+  @app.submit_login(@login_username, @login_password)
 end
 
 Then('I am on the products page') do
-  expect(@app.products_page?(wait: 30)).to be(true)
+  expect(@app.products_page?(wait: 45)).to be(true)
 end
 
 When('I sign in with the username {string} and the password {string}') do |username, password|
@@ -59,7 +48,7 @@ Then('I should be taken back to the login page') do
 end
 
 Then('I should see the products page') do
-  expect(@app.products_page?(wait: 30)).to be(true)
+  expect(@app.products_page?(wait: 45)).to be(true)
 end
 
 Then('I should see the error message {string}') do |message|

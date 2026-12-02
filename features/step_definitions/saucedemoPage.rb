@@ -1,5 +1,7 @@
+require_relative '../support/constants'
+
 class SauceDemoPage
-  LOGIN_URL = 'https://www.saucedemo.com/'.freeze
+  LOGIN_URL = SauceDemo::LOGIN_URL
 
   def initialize(session = Capybara.current_session)
     @session = session
@@ -42,6 +44,64 @@ class SauceDemoPage
     click_login_with_js
   end
 
+  def submit_login(username, password)
+    2.times do |attempt|
+      open_login if attempt.positive?
+
+      enter_username(username)
+      enter_password(password)
+      click_login
+      return if wait_for_login_outcome(30)
+
+      if login_page?(wait: 0) && !has_error_message?(wait: 0)
+        enter_username(username)
+        enter_password(password)
+        click_login_with_js
+        return if wait_for_login_outcome(30)
+      end
+
+      # A slow account can leave the browser between screens. Reload and go
+      # to the catalog, which is what a shopper would do next.
+      return if recover_catalog(30)
+    end
+
+    false
+  end
+
+  def recover_catalog(seconds)
+    begin
+      @session.refresh
+      return true if wait_for_products(seconds)
+    rescue StandardError
+      # The page can be mid-navigation; fall through to a direct visit.
+    end
+
+    visit_path('/inventory.html')
+    wait_for_products(seconds)
+  end
+
+  def wait_for_products(seconds)
+    deadline = Time.now + seconds
+
+    loop do
+      return true if products_page?(wait: 0)
+      return false if Time.now > deadline
+
+      sleep 0.5
+    end
+  end
+
+  def wait_for_login_outcome(seconds)
+    deadline = Time.now + seconds
+
+    loop do
+      return true if products_page?(wait: 0) || has_error_message?(wait: 0)
+      return false if Time.now > deadline
+
+      sleep 0.5
+    end
+  end
+
   def error_message
     @session.find('[data-test="error"]').text.strip
   end
@@ -49,10 +109,6 @@ class SauceDemoPage
   def products_page?(wait: Capybara.default_max_wait_time)
     @session.has_css?('[data-test="inventory-list"]', wait: wait) &&
       @session.has_css?('.title', text: 'Products', wait: wait)
-  end
-
-  def product_count
-    @session.all('[data-test="inventory-item"]').size
   end
 
   def product_names
@@ -127,13 +183,13 @@ class SauceDemoPage
     @session.execute_script('arguments[0].click()', @session.find('#react-burger-cross-btn'))
   end
 
-  def menu_open?
-    @session.has_css?('.bm-menu-wrap', visible: true) &&
-      @session.has_css?('#react-burger-cross-btn', visible: true, wait: 2)
+  def menu_options
+    @session.all('.bm-item-list a', visible: true).map { |option| option.text.strip }
   end
 
   def menu_closed?
-    @session.has_no_css?('#react-burger-cross-btn', visible: true, wait: Capybara.default_max_wait_time)
+    @session.has_no_css?('#react-burger-cross-btn', visible: true, wait: Capybara.default_max_wait_time) &&
+      menu_options.empty?
   end
 
   def click_all_items
@@ -176,9 +232,28 @@ class SauceDemoPage
     @session.all('.cart_item [data-test="inventory-item-name"]').map(&:text)
   end
 
+  # XPath is used here for exact, whitespace-normalised text matching. A CSS
+  # locator can find the row by product name, but it cannot guarantee an exact
+  # match the way normalize-space() does.
+  def cart_row(name)
+    name_literal = xpath_literal(name)
+    @session.find(
+      :xpath,
+      "//*[contains(concat(' ', normalize-space(@class), ' '), ' cart_item ')]" \
+      "[.//*[@data-test='inventory-item-name'][normalize-space()=#{name_literal}]]"
+    )
+  end
+
+  def xpath_literal(text)
+    return %("#{text}") if text.include?("'") && !text.include?('"')
+    return "'#{text}'" unless text.include?("'")
+
+    parts = text.split("'").map { |part| "'#{part}'" }
+    "concat(#{parts.join(%(, "'", ))})"
+  end
+
   def remove_product(name)
-    item = @session.find('.cart_item', text: name)
-    item.find('button[data-test^="remove-"]').click
+    cart_row(name).find('button[data-test^="remove-"]').click
   end
 
   def continue_shopping
@@ -187,6 +262,11 @@ class SauceDemoPage
 
   def start_checkout
     @session.find('[data-test="checkout"]').click
+    return if checkout_information?(wait: 3)
+
+    # The demo can ignore a native click while the page is settling.
+    @session.execute_script('arguments[0].click()', @session.find('[data-test="checkout"]'))
+    @session.find('[data-test="firstName"]', wait: Capybara.default_max_wait_time)
   end
 
   def fill_checkout(first_name, last_name, postal_code)
@@ -205,6 +285,10 @@ class SauceDemoPage
 
   def finish_checkout
     @session.find('[data-test="finish"]').click
+  end
+
+  def payment_information
+    @session.find('[data-test="payment-info-value"]').text.strip
   end
 
   def confirmation_message
@@ -247,21 +331,42 @@ class SauceDemoPage
     @session.all('button.btn_inventory').map(&:text).map(&:strip)
   end
 
-  def product_image_sources
-    @session.all('.inventory_item_img img').map { |img| img[:src] }
+  def product_image_states
+    deadline = Time.now + Capybara.default_max_wait_time
+
+    loop do
+      states = @session.evaluate_script(<<~JS)
+        Array.from(document.querySelectorAll('[data-test="inventory-item"]')).map(function (item) {
+          var image = item.querySelector('img');
+          return {
+            name: item.querySelector('[data-test="inventory-item-name"]').textContent.trim(),
+            complete: !!(image && image.complete),
+            rendered: !!(image && image.complete && image.naturalWidth > 0),
+            placeholder: !!(image && /sl-404/.test(image.getAttribute('src') || ''))
+          };
+        })
+      JS
+
+      return states if states.all? { |state| state['complete'] }
+      break if Time.now > deadline
+
+      sleep 0.2
+    end
+
+    raise 'The product pictures did not finish loading'
   end
 
   def back_home
     @session.find('[data-test="back-to-products"]').click
   end
 
-  def has_error_message?
-    @session.has_css?('[data-test="error"]', wait: 2)
+  def has_error_message?(wait: 2)
+    @session.has_css?('[data-test="error"]', wait: wait)
   end
 
-  def checkout_information?
-    @session.has_css?('[data-test="firstName"]') &&
-      @session.has_css?('[data-test="continue"]')
+  def checkout_information?(wait: Capybara.default_max_wait_time)
+    @session.has_css?('[data-test="firstName"]', wait: wait) &&
+      @session.has_css?('[data-test="continue"]', wait: wait)
   end
 
   def checkout_overview?

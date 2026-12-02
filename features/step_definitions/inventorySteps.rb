@@ -3,11 +3,12 @@ Given('I am looking at the detail of {string}') do |name|
 end
 
 When('I look at the list of products') do
-  expect(@app).to be_products_page
+  @catalog_products = @app.product_names
 end
 
-Then('I should see {int} products in the catalog') do |quantity|
-  expect(@app.product_count).to eq(quantity)
+Then('I should see exactly these products in the catalog:') do |table|
+  expected = table.hashes.map { |row| row['product'] }
+  expect(@catalog_products).to match_array(expected)
 end
 
 Given('I have added the following products to the cart:') do |table|
@@ -87,5 +88,6 @@ When('I remove the product {string} from the catalog') do |product_name|
 end
 
 Then('all product catalog buttons should display {string}') do |expected_label|
-  expect(@app.all_product_buttons.all? { |txt| txt == expected_label }).to be(true)
+  labels = @app.all_product_buttons
+  expect(labels).to eq(Array.new(6, expected_label))
 end

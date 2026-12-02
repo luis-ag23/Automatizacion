@@ -13,7 +13,13 @@ Feature: Menu
   @smoke @navigation
   Scenario: CA01a - Open the menu
     When I open the menu
-    Then I should see the menu options
+    Then I should see these menu options:
+      | option          |
+      | All Items       |
+      | Dynamic Catalog |
+      | About           |
+      | Logout          |
+      | Reset App State |
 
   @smoke @navigation
   Scenario: CA01b - Close the menu

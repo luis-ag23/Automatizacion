@@ -12,7 +12,14 @@ Feature: Product inventory
 
   Scenario: The catalog shows all six products
     When I look at the list of products
-    Then I should see 6 products in the catalog
+    Then I should see exactly these products in the catalog:
+      | product                           |
+      | Sauce Labs Backpack               |
+      | Sauce Labs Bike Light             |
+      | Sauce Labs Bolt T-Shirt           |
+      | Sauce Labs Fleece Jacket          |
+      | Sauce Labs Onesie                 |
+      | Test.allTheThings() T-Shirt (Red) |
 
   Scenario: Add a product to the cart from the catalog
     When I add the product "Sauce Labs Backpack" to the cart
