@@ -49,7 +49,7 @@ class SauceDemoPage
   end
 
   def submit_login(username, password)
-    3.times do |attempt|
+    4.times do |attempt|
       open_login if attempt.positive?
 
       enter_username(username)
@@ -58,9 +58,13 @@ class SauceDemoPage
       if wait_for_login_outcome(30)
         return true if products_page?(wait: 0)
 
-        username_was_not_submitted = error_message == 'Epic sadface: Username is required' &&
-          !username.to_s.empty? && !password.to_s.empty?
-        next if username_was_not_submitted
+        # The slow demo account can lose a field while React re-renders. Retry
+        # when the server reports a missing value even though it was typed.
+        missing_typed_field = [
+          'Epic sadface: Username is required',
+          'Epic sadface: Password is required'
+        ].include?(error_message) && !username.to_s.empty? && !password.to_s.empty?
+        next if missing_typed_field
 
         return true
       end
