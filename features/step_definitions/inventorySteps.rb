@@ -1,4 +1,8 @@
-Given('I am on the products catalog page') do
+Given('I am looking at the detail of {string}') do |name|
+  @app.open_product(name)
+end
+
+When('I look at the list of products') do
   expect(@app).to be_products_page
 end
 
@@ -6,21 +10,25 @@ Then('I should see {int} products in the catalog') do |quantity|
   expect(@app.product_count).to eq(quantity)
 end
 
-Given('I add the following products to the cart:') do |table|
+Given('I have added the following products to the cart:') do |table|
   table.hashes.each do |row|
     @app.add_product(row['product'])
   end
+end
+
+Given('I have added the product {string} to the cart') do |name|
+  @app.add_product(name)
 end
 
 When('I add the product {string} to the cart') do |name|
   @app.add_product(name)
 end
 
-Then('the shopping cart badge should show {string}') do |quantity|
+Then('I should see the quantity {string} in the shopping cart icon') do |quantity|
   expect(@app.cart_badge).to eq(quantity)
 end
 
-Then('the shopping cart badge should not be displayed') do
+Then('I should not see any product quantity in the shopping cart icon') do
   expect(@app.cart_badge_visible?).to be(false)
 end
 
@@ -62,7 +70,7 @@ Then('I should see the detail page for {string}') do |name|
   expect(@app.detail_name).to eq(name)
 end
 
-When('I click {string} on the product detail page') do |_btn_label|
+When('I add the product from the detail page') do
   @app.add_to_cart_detail
 end
 
@@ -70,20 +78,12 @@ When('I go back to the products list') do
   @app.back_to_products
 end
 
-When('I return to the products list') do
-  @app.back_to_products
-end
-
 Then('the button for {string} in the catalog should display {string}') do |product_name, expected_text|
   expect(@app.button_text_for_product(product_name)).to eq(expected_text)
 end
 
-When('I click {string} for {string} from the catalog') do |_btn_action, product_name|
+When('I remove the product {string} from the catalog') do |product_name|
   @app.remove_from_catalog(product_name)
-end
-
-Then('the product buttons should include {string}') do |expected_text|
-  expect(@app.all_product_buttons).to include(expected_text)
 end
 
 Then('all product catalog buttons should display {string}') do |expected_label|

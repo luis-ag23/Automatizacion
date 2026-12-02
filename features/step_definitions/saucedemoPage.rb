@@ -16,19 +16,39 @@ class SauceDemoPage
     @session.visit(LOGIN_URL)
   end
 
-  def login(username, password)
+  def enter_username(username)
     @session.find('[data-test="username"]').set(username)
+  end
+
+  def enter_password(password)
     @session.find('[data-test="password"]').set(password)
+  end
+
+  def click_login
     @session.find('[data-test="login-button"]').click
+  end
+
+  def click_login_with_js
+    @session.execute_script('arguments[0].click()', @session.find('[data-test="login-button"]'))
+  end
+
+  def login(username, password)
+    enter_username(username)
+    enter_password(password)
+    click_login
+    return if products_page?(wait: 2) || has_error_message?
+    return unless login_page?(wait: 0)
+
+    click_login_with_js
   end
 
   def error_message
     @session.find('[data-test="error"]').text.strip
   end
 
-  def products_page?
-    @session.has_css?('[data-test="inventory-list"]') &&
-      @session.has_css?('.title', text: 'Products')
+  def products_page?(wait: Capybara.default_max_wait_time)
+    @session.has_css?('[data-test="inventory-list"]', wait: wait) &&
+      @session.has_css?('.title', text: 'Products', wait: wait)
   end
 
   def product_count
@@ -45,7 +65,28 @@ class SauceDemoPage
 
   def add_product(name)
     item = @session.find('[data-test="inventory-item"]', text: name)
+    return if item.find('button.btn_inventory').text.strip == 'Remove'
+
     item.find('button.btn_inventory').click
+    return if product_added?(name, 3)
+
+    # The slow demo account can ignore a native click while its page is settling.
+    @session.execute_script('arguments[0].click()', product_button(name))
+    return if product_added?(name, 5)
+
+    raise "The product #{name} could not be added to the cart"
+  end
+
+  def product_button(name)
+    @session.find('[data-test="inventory-item"]', text: name)
+            .find('button.btn_inventory')
+  end
+
+  def product_added?(name, wait)
+    @session.find('[data-test="inventory-item"]', text: name)
+            .has_button?('Remove', wait: wait)
+  rescue Capybara::ElementNotFound
+    false
   end
 
   def cart_badge
@@ -75,10 +116,15 @@ class SauceDemoPage
 
   def open_menu
     @session.find('#react-burger-menu-btn').click
+    @session.find('#react-burger-cross-btn', visible: true, wait: Capybara.default_max_wait_time)
   end
 
   def close_menu
     @session.find('#react-burger-cross-btn').click
+    return if @session.has_no_css?('#react-burger-cross-btn', visible: true, wait: 3)
+
+    # Retry with a direct click if the menu is still animating open.
+    @session.execute_script('arguments[0].click()', @session.find('#react-burger-cross-btn'))
   end
 
   def menu_open?
@@ -87,7 +133,7 @@ class SauceDemoPage
   end
 
   def menu_closed?
-    @session.has_no_css?('#react-burger-cross-btn', visible: true, wait: 2)
+    @session.has_no_css?('#react-burger-cross-btn', visible: true, wait: Capybara.default_max_wait_time)
   end
 
   def click_all_items
@@ -110,16 +156,23 @@ class SauceDemoPage
     @session.find('#reset_sidebar_link').click
   end
 
-  def login_page?
-    @session.has_css?('[data-test="username"]') &&
-      @session.has_css?('[data-test="login-button"]')
+  def login_page?(wait: Capybara.default_max_wait_time)
+    @session.has_css?('[data-test="username"]', wait: wait) &&
+      @session.has_css?('[data-test="login-button"]', wait: wait)
   end
 
   def open_cart
     @session.find('[data-test="shopping-cart-link"]').click
+    return if @session.has_css?('.cart_list', wait: 3)
+
+    # The slow demo account can ignore a native click while its page is settling.
+    @session.execute_script('arguments[0].click()', @session.find('[data-test="shopping-cart-link"]'))
+    @session.find('.cart_list', wait: Capybara.default_max_wait_time)
   end
 
   def cart_items
+    # Wait until the cart or order summary has rendered before reading it.
+    @session.find('.cart_list', wait: Capybara.default_max_wait_time)
     @session.all('.cart_item [data-test="inventory-item-name"]').map(&:text)
   end
 
@@ -204,5 +257,18 @@ class SauceDemoPage
 
   def has_error_message?
     @session.has_css?('[data-test="error"]', wait: 2)
+  end
+
+  def checkout_information?
+    @session.has_css?('[data-test="firstName"]') &&
+      @session.has_css?('[data-test="continue"]')
+  end
+
+  def checkout_overview?
+    @session.has_css?('[data-test="subtotal-label"]')
+  end
+
+  def finish_button_visible?
+    @session.has_css?('[data-test="finish"]', wait: 1)
   end
 end

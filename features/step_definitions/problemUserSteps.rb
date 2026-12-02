@@ -1,8 +1,8 @@
-When('I inspect the product image assets in the catalog') do
+When('I look at the product pictures') do
   @image_sources = @app.product_image_sources
 end
 
-Then('broken image references such as {string} should be detected') do |signature|
-  has_broken = @image_sources.any? { |src| src.include?(signature) }
-  expect(has_broken).to be(true)
+Then('at least one product picture should not load') do
+  has_broken_image = @image_sources.any? { |src| src.include?('sl-404') }
+  expect(has_broken_image).to be(true)
 end

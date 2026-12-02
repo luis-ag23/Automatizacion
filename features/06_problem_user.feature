@@ -1,10 +1,14 @@
 @integrity @visual-regression
-Feature: Problem user visual regression and defect validation
-  In order to identify UI anomalies and broken assets
-  As a QA Automation Engineer
-  I want to verify defective user experiences such as problem_user
+Feature: Product pictures
+  In order to notice when a product picture is not displayed correctly
+  As a shopper
+  I want to see the product pictures as they were designed
 
-  Scenario: TC-15 - Verify that problem user produces broken dog images in catalog
-    Given I am logged in as "problem_user"
-    When I inspect the product image assets in the catalog
-    Then broken image references such as "sl-404" should be detected
+  Scenario: TC-15 - Some product pictures do not load for the problem user
+    Given I am on the login page
+    And I enter the username "problem_user" in the username field
+    And I enter the password "secret_sauce" in the password field
+    And I click the Login button
+    And I am on the products page
+    When I look at the product pictures
+    Then at least one product picture should not load
