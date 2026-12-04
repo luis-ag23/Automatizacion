@@ -14,7 +14,6 @@ module SauceDemo
     'Test.allTheThings() T-Shirt (Red)' => '$15.99'
   }.freeze
 
-  # Delivery details used by the setup steps that do not exercise validation.
   VALID_DELIVERY = {
     first_name: 'Test',
     last_name: 'User',

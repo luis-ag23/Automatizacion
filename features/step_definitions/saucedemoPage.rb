@@ -8,7 +8,6 @@ class SauceDemoPage
     @session = session
   end
 
-  # Trazas opcionales para depurar la cuenta lenta: activar con LOGIN_DEBUG=true.
   def debug_log(message)
     return unless ENV['LOGIN_DEBUG'] == 'true'
 
@@ -37,10 +36,6 @@ class SauceDemoPage
     set_field_persistently('[data-test="password"]', password)
   end
 
-  # Las cuentas lentas de SauceDemo pueden limpiar un campo justo después de
-  # escribirlo. Este helper re-escribe el valor hasta que se quede estable en el
-  # DOM, evitando enviar credenciales vacías. Siempre busca el elemento de nuevo
-  # en cada iteración para no depender de referencias que se vuelvan stale.
   def set_field_persistently(selector, value)
     return if value.to_s.empty?
 
@@ -54,8 +49,6 @@ class SauceDemoPage
         sleep 0.2
         current = @session.find(selector).value
         if current != value
-          # Si send_keys no deja el valor (autofill del gestor de contraseñas),
-          # se escribe por DOM disparando los eventos que React escucha.
           set_field_with_events(selector, value)
           sleep 0.1
           current = @session.find(selector).value
@@ -76,8 +69,6 @@ class SauceDemoPage
     end
   end
 
-  # Escribe el valor directamente en el DOM y dispara los eventos que React
-  # escucha, de modo que el estado del formulario quede sincronizado.
   def set_field_with_events(selector, value)
     @session.execute_script(<<~JS, selector, value)
       const element = document.querySelector(arguments[0]);
@@ -116,13 +107,8 @@ class SauceDemoPage
     debug_log("submit_login usuario=#{username} pass_len=#{password.to_s.length}")
 
     6.times do |attempt|
-      # Recargar solo si ya no estamos en el formulario. Las cuentas lentas
-      # tardan en hidratar React: si se recarga en cada reintento, se vuelve a
-      # escribir antes de que los eventos estén activos y el campo se pierde.
       open_login if attempt.positive? && !login_page?(wait: 0)
 
-      # Cerrar el error del intento anterior: si sigue visible, la espera lo
-      # confundiría con el resultado del nuevo envío.
       dismiss_error_message if has_error_message?(wait: 0)
       debug_log("intento #{attempt + 1} url=#{@session.current_url}")
 
@@ -145,16 +131,12 @@ class SauceDemoPage
 
         return true if loaded
 
-        # Sin mensaje de error pero el catálogo aún no apareció (cuenta lenta).
-        # Esperar explícitamente a que cargue antes de considerar el login exitoso.
         unless current_error
           loaded = wait_for_products(60)
           debug_log("sin error; catalogo tras espera=#{loaded}")
           return true if loaded
         end
 
-        # The slow demo account can lose a field while React re-renders. Retry
-        # when the server reports a missing value even though it was typed.
         missing_typed_field = [
           'Epic sadface: Username is required',
           'Epic sadface: Password is required'
@@ -179,8 +161,6 @@ class SauceDemoPage
         return true if wait_for_login_outcome(30)
       end
 
-      # A slow account can leave the browser between screens. Reload and go
-      # to the catalog, which is what a shopper would do next.
       return true if recover_catalog(30)
     end
 
@@ -199,7 +179,6 @@ class SauceDemoPage
       @session.refresh
       return true if wait_for_products(seconds)
     rescue StandardError
-      # The page can be mid-navigation; fall through to a direct visit.
     end
 
     visit_path('/inventory.html')
@@ -278,7 +257,6 @@ class SauceDemoPage
     item.find('button.btn_inventory').click
     return if product_added?(name, 3)
 
-    # The slow demo account can ignore a native click while its page is settling.
     @session.execute_script('arguments[0].click()', product_button(name))
     return if product_added?(name, 5)
 
@@ -363,7 +341,6 @@ class SauceDemoPage
     @session.find('#react-burger-cross-btn').click
     return if @session.has_no_css?('#react-burger-cross-btn', visible: true, wait: 3)
 
-    # Retry with a direct click if the menu is still animating open.
     @session.execute_script('arguments[0].click()', @session.find('#react-burger-cross-btn'))
   end
 
@@ -405,7 +382,6 @@ class SauceDemoPage
     @session.find('[data-test="shopping-cart-link"]').click
     return if @session.has_css?('.cart_list', wait: 3)
 
-    # The slow demo account can ignore a native click while its page is settling.
     @session.execute_script('arguments[0].click()', @session.find('[data-test="shopping-cart-link"]'))
     @session.find('.cart_list', wait: Capybara.default_max_wait_time)
   end
@@ -470,7 +446,6 @@ class SauceDemoPage
     @session.find('[data-test="checkout"]').click
     return if checkout_information?(wait: 3)
 
-    # The demo can ignore a native click while the page is settling.
     @session.execute_script('arguments[0].click()', @session.find('[data-test="checkout"]'))
     @session.find('[data-test="firstName"]', wait: Capybara.default_max_wait_time)
   end
@@ -586,8 +561,6 @@ class SauceDemoPage
     @session.has_css?('[data-test="error"]', wait: wait)
   end
 
-  # Espera a que el error desaparezca. No alcanza con has_css?: el mensaje
-  # puede seguir en el DOM un instante mientras React cambia de pantalla.
   def wait_for_no_error_message(wait: 5)
     @session.has_no_css?('[data-test="error"]', wait: wait, visible: true)
   end

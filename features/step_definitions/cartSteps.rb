@@ -65,7 +65,5 @@ end
 Then('cada producto del carrito debería tener cantidad {string}') do |expected_quantity|
   quantities = @app.cart_item_quantities
   expect(quantities).not_to be_empty
-  # Se evita el matcher `all` porque Capybara define `all` como selector y lo
-  # intercepta dentro de los pasos.
   expect(quantities.uniq).to eq([expected_quantity])
 end

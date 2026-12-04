@@ -11,7 +11,6 @@ World(RSpec::Matchers)
 
 Selenium::WebDriver.logger.level = :error
 
-# Read the formatter bundle in binary mode so Windows does not stop at Ctrl+Z.
 formatter_spec = Gem.loaded_specs['cucumber-html-formatter']
 if formatter_spec
   formatter_path = formatter_spec.full_gem_path
@@ -36,8 +35,6 @@ if formatter_spec
   end
 end
 
-# Chrome 158+ rejects the CDP call with origin '*' used by Capybara 3.40 in
-# reset!, so we keep the same cleanup without that command.
 module Capybara::Selenium::Driver::ChromeDriver
   def reset!
     return unless @browser
@@ -53,9 +50,6 @@ Capybara.register_driver :saucedemo_chrome do |app|
   options.add_argument('--window-position=0,0')
   options.add_argument('--disable-gpu')
   options.add_argument('--no-sandbox')
-  # El gestor de contraseñas de Chrome puede interferir con el campo de
-  # contraseña justo después de un inicio de sesión correcto (autofill/burbuja
-  # de guardado) y hacer que send_keys no escriba el valor.
   options.add_preference('credentials_enable_service', false)
   options.add_preference('profile.password_manager_enabled', false)
   options.add_preference('profile.password_manager_leak_detection', false)

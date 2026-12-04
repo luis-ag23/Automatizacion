@@ -61,7 +61,6 @@ Then('deberían existir anomalías visuales en el catálogo y en el icono del ca
   backpack_image = @visual_images.find { |item| item['name'] == 'Sauce Labs Backpack' }
   expect(backpack_image['rendered']).to be(true)
   expect(@visual_anomalies['cart_visual_failure']).to be(true)
-  # SauceDemo marca dos títulos desalineados y un botón fuera de posición.
   expect(@visual_anomalies['misaligned_titles']).to eq(2)
   expect(@visual_anomalies['misaligned_buttons']).to eq(1)
 end
@@ -87,8 +86,6 @@ When('abro el resumen del pago') do
 end
 
 Then('los precios del carrito y del resumen deberían coincidir con los precios reales y con el subtotal') do
-  # El catálogo del usuario visual muestra precios alterados; el carrito y el
-  # resumen conservan los precios reales, por eso se comparan contra el catálogo estándar.
   expect(@catalog_prices).not_to eq(SauceDemo::STANDARD_CATALOG)
 
   expected_cart_prices = SauceDemo::STANDARD_CATALOG.select do |product, _price|
