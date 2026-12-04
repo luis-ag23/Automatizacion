@@ -77,8 +77,14 @@ class SauceDemoPage
       enter_username(username)
       enter_password(password)
       click_login
-      if wait_for_login_outcome(30)
+      if wait_for_login_outcome(60)
         return true if products_page?(wait: 0)
+
+        # Sin mensaje de error pero el catálogo aún no apareció (cuenta lenta).
+        # Esperar explícitamente a que cargue antes de considerar el login exitoso.
+        unless has_error_message?(wait: 0)
+          return true if wait_for_products(60)
+        end
 
         # The slow demo account can lose a field while React re-renders. Retry
         # when the server reports a missing value even though it was typed.
