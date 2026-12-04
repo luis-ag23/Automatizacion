@@ -241,6 +241,19 @@ class SauceDemoPage
       @session.has_css?('.title', text: 'Products', wait: wait)
   end
 
+  def product_catalog_summary
+    heading = if @session.has_css?('.title', wait: 0)
+      @session.find('.title', wait: 0).text.strip
+    end
+
+    {
+      url: current_url,
+      heading: heading,
+      inventory_visible: @session.has_css?('[data-test="inventory-list"]', wait: 0),
+      products: @session.all('[data-test="inventory-item-name"]', wait: 0).map(&:text)
+    }
+  end
+
   def product_names
     @session.all('[data-test="inventory-item-name"]').map(&:text)
   end

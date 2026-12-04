@@ -24,6 +24,7 @@ Feature: Catálogo de productos
   Scenario: Agregar un producto al carrito desde el catálogo
     When agrego el producto "Sauce Labs Backpack" al carrito
     Then debería ver la cantidad "1" en el icono del carrito de compras
+    And el botón de "Sauce Labs Backpack" en el catálogo debería mostrar "Remove"
 
   Scenario Outline: Ordenar el catálogo
     When ordeno los productos por "<opción>"

@@ -1,3 +1,4 @@
+require 'uri'
 require 'rspec/expectations'
 World(RSpec::Matchers)
 
@@ -24,7 +25,22 @@ Given('hago clic en el botón de iniciar sesión') do
 end
 
 Then('estoy en la página de productos') do
-  expect(@app.products_page?(wait: 45)).to be(true)
+  expect(@app.products_page?(wait: 45)).to be(true),
+    "Se esperaba estar en el catálogo de productos; estado observado: #{@app.product_catalog_summary.inspect}"
+end
+
+Then('debería estar en el catálogo de productos en la ruta {string}, con el encabezado {string} y exactamente {int} productos visibles') do |expected_path, expected_heading, expected_count|
+  summary = @app.product_catalog_summary
+  actual_path = URI.parse(summary[:url]).path
+
+  expect(actual_path).to eq(expected_path),
+    "La ruta debería identificar el catálogo; URL observada: #{summary[:url]}"
+  expect(summary[:heading]).to eq(expected_heading),
+    "El encabezado debería ubicar al comprador en el catálogo; estado observado: #{summary.inspect}"
+  expect(summary[:inventory_visible]).to be(true),
+    "La lista del catálogo debería estar visible; estado observado: #{summary.inspect}"
+  expect(summary[:products].size).to eq(expected_count),
+    "El catálogo debería mostrar #{expected_count} productos; se encontraron #{summary[:products].size}: #{summary[:products].inspect}"
 end
 
 When('inicio sesión con el usuario {string} y la contraseña {string}') do |username, password|
@@ -48,7 +64,8 @@ Then('deberían llevarme de vuelta a la página de inicio de sesión') do
 end
 
 Then('debería ver la página de productos') do
-  expect(@app.products_page?(wait: 45)).to be(true)
+  expect(@app.products_page?(wait: 45)).to be(true),
+    "Se esperaba estar en el catálogo de productos; estado observado: #{@app.product_catalog_summary.inspect}"
 end
 
 Then('debería ver el mensaje de error {string}') do |message|

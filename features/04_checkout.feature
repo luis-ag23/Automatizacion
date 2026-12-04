@@ -39,6 +39,8 @@ Feature: Pago
     And continúo al resumen del pedido
     When cancelo el pago
     Then debería ver la página de productos
+    And debería ver la cantidad "1" en el icono del carrito de compras
+    And el botón de "Sauce Labs Bike Light" en el catálogo debería mostrar "Remove"
 
   @navigation @checkout @independent
   Scenario: Cancelar el pago desde la página de información vuelve al carrito

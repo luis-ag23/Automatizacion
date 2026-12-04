@@ -9,7 +9,7 @@ Feature: Inicio de sesión
     When ingreso el usuario "standard_user" en el campo de usuario
     And ingreso la contraseña "secret_sauce" en el campo de contraseña
     And hago clic en el botón de iniciar sesión
-    Then debería ver la página de productos
+    Then debería estar en el catálogo de productos en la ruta "/inventory.html", con el encabezado "Products" y exactamente 6 productos visibles
     And no debería ver ninguna cantidad de productos en el icono del carrito de compras
 
   @validation
@@ -33,6 +33,7 @@ Feature: Inicio de sesión
     When inicio sesión con el usuario "standard_user" y la contraseña "wrong_password"
     And cierro el mensaje de error de inicio de sesión
     Then el mensaje de error de inicio de sesión ya no debería ser visible
+    And debería permanecer en la página de inicio de sesión
 
   @security @unauthenticated @independent
   Scenario: TC-01 - Un visitante que no ha iniciado sesión no puede abrir la página de productos directamente
@@ -48,7 +49,7 @@ Feature: Inicio de sesión
     When ingreso el usuario "performance_glitch_user" en el campo de usuario
     And ingreso la contraseña "secret_sauce" en el campo de contraseña
     And hago clic en el botón de iniciar sesión
-    Then debería ver la página de productos
+    Then debería estar en el catálogo de productos en la ruta "/inventory.html", con el encabezado "Products" y exactamente 6 productos visibles
 
   @performance @user-profile @independent
   Scenario: TC-14b - Un comprador con una cuenta lenta puede agregar un producto al carrito
@@ -60,3 +61,4 @@ Feature: Inicio de sesión
     When agrego el producto "Sauce Labs Backpack" al carrito
     And abro el carrito de compras
     Then debería ver el producto "Sauce Labs Backpack" en el carrito
+    And debería ver la cantidad "1" en el icono del carrito de compras

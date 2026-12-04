@@ -17,8 +17,10 @@ Feature: Comportamiento de los distintos compradores
   @security
   Scenario: CA02 - Un intento fallido con una cuenta bloqueada no impide iniciar sesión con una cuenta válida
     Given he intentado iniciar sesión con el usuario "locked_out_user" y la contraseña "secret_sauce"
+    Then debería ver el mensaje de error "Epic sadface: Sorry, this user has been locked out."
+    And debería permanecer en la página de inicio de sesión
     When inicio sesión con el usuario "standard_user" y la contraseña "secret_sauce"
-    Then debería ver la página de productos
+    Then debería estar en el catálogo de productos en la ruta "/inventory.html", con el encabezado "Products" y exactamente 6 productos visibles
 
   @performance
   Scenario: CA04 - Un comprador con una cuenta lenta puede iniciar sesión y usar el carrito
@@ -35,6 +37,7 @@ Feature: Comportamiento de los distintos compradores
       | Sauce Labs Fleece Jacket          |
       | Test.allTheThings() T-Shirt (Red) |
     Then esos productos restringidos deberían permanecer sin agregarse con el botón "Add to cart"
+    And no debería ver ninguna cantidad de productos en el icono del carrito de compras
 
   @error-user
   Scenario: CA05b - El usuario con errores ve un aviso al ordenar el catálogo
