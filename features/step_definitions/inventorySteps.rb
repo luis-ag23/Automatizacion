@@ -91,6 +91,18 @@ When('agrego el producto desde la página de detalle') do
   @app.add_to_cart_detail
 end
 
+When('quito el producto desde la página de detalle') do
+  @app.remove_from_detail
+end
+
+Then('el botón de la página de detalle debería mostrar {string}') do |expected_text|
+  expect(@app.detail_button_text).to eq(expected_text)
+end
+
+Then('el precio del producto en la página de detalle debería ser {string}') do |expected_price|
+  expect(@app.detail_price).to eq(expected_price)
+end
+
 When('vuelvo a la lista de productos') do
   @app.back_to_products
 end

@@ -4,25 +4,25 @@ Framework de pruebas funcionales automatizadas para [SauceDemo (Swag Labs)](http
 
 ## 1. Estado del proyecto
 
-El repositorio contiene **7 archivos `.feature` y 60 escenarios ejecutables definidos**, contando cada fila de `Examples` de los `Scenario Outline` como una ejecución independiente.
+El repositorio contiene **7 archivos `.feature` y 65 escenarios ejecutables definidos**, contando cada fila de `Examples` de los `Scenario Outline` como una ejecución independiente.
 
 | Archivo | Alcance | Escenarios definidos |
 | --- | --- | ---: |
 | `01_login.feature` | Inicio de sesión, credenciales inválidas, acceso sin sesión y cierre del mensaje de error | 9 |
-| `02_inventory.feature` | Catálogo, ordenamiento, detalle y consistencia con el carrito | 14 |
-| `03_cart.feature` | Eliminación, conservación de productos, contador y carrito vacío | 6 |
-| `04_checkout.feature` | Compra, importes, validaciones, recuperación y navegación | 12 |
+| `02_inventory.feature` | Catálogo, ordenamiento, detalle y consistencia con el carrito | 16 |
+| `03_cart.feature` | Eliminación, conservación de productos, contador y carrito vacío | 7 |
+| `04_checkout.feature` | Compra, importes, validaciones, recuperación y navegación | 14 |
 | `05_menu.feature` | Menú, Logout, Reset App State y acceso tras cerrar sesión | 9 |
 | `06_problem_user.feature` | Imágenes defectuosas y redirección del enlace About | 2 |
 | `07_user_profiles.feature` | Comportamiento de cuentas estándar, bloqueada, lenta, con errores y visual | 8 |
-| **Total** | | **60** |
+| **Total** | | **65** |
 
 - **Objetivo del sprint:** automatizar 45 escenarios.
-- **Escenarios definidos actualmente:** 60 de 45 (133,3 % del objetivo por cantidad definida).
-- **Escenarios adicionales necesarios para alcanzar el objetivo:** 0 (se superó el objetivo por 15 escenarios).
+- **Escenarios definidos actualmente:** 65 de 45 (144,4 % del objetivo por cantidad definida).
+- **Escenarios adicionales necesarios para alcanzar el objetivo:** 0 (se superó el objetivo por 20 escenarios).
 - **Escenarios etiquetados `@smoke`:** 10.
 
-**Importante:** «definidos» no equivale a «ejecutados y aprobados». Los archivos HTML de `reports/` corresponden a ejecuciones previas; para conocer el estado de los 60 escenarios actuales es necesario volver a ejecutar la suite y generar un reporte nuevo.
+**Importante:** «definidos» no equivale a «ejecutados y aprobados». Los archivos HTML de `reports/` corresponden a ejecuciones previas; para conocer el estado de los 65 escenarios actuales es necesario volver a ejecutar la suite y generar un reporte nuevo.
 
 ## 2. Tecnologías
 
@@ -188,13 +188,13 @@ Esta tabla indica dónde se encuentran los escenarios actuales; **no certifica q
 
 ## 9. Recomendaciones para continuar el sprint
 
-1. Ejecutar nuevamente los **60 escenarios actuales** y conservar el informe HTML actualizado.
+1. Ejecutar nuevamente los **65 escenarios actuales** y conservar el informe HTML actualizado.
 2. Corregir las pruebas fallidas o con aserciones insuficientes antes de contabilizarlas como aprobadas.
-3. El objetivo de **45 escenarios** ya está cubierto y superado por 15; no se requieren escenarios adicionales por cantidad.
+3. El objetivo de **45 escenarios** ya está cubierto y superado por 20; no se requieren escenarios adicionales por cantidad.
 4. Mantener la cobertura de etiquetas `@smoke` alineada con los flujos críticos de autenticación, catálogo, carrito y checkout (hoy son **10** escenarios).
 5. Mantener sincronizados **Trello, los archivos `.feature`, el código y los reportes de ejecución**.
 6. Registrar en cada tarjeta el responsable, estado, archivo asociado y evidencia verificable.
 
 ---
 
-**Estado de este README:** actualizado conforme a los archivos presentes en el repositorio. La suite completa se ejecutó satisfactoriamente con **60 escenarios y 497 pasos aprobados**.
+**Estado de este README:** actualizado conforme a los archivos presentes en el repositorio. Se agregaron 5 escenarios nuevos (total 65 definidos). La última ejecución completa registrada en `reports/` aprobó 60 escenarios y 497 pasos; se recomienda ejecutar la suite completa para validar los 65 escenarios actuales.

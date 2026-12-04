@@ -40,6 +40,12 @@ Feature: Catálogo de productos
     When abro el detalle de "Sauce Labs Backpack"
     Then debería ver la página de detalle de "Sauce Labs Backpack"
 
+  @catalog @independent
+  Scenario: La página de detalle muestra el precio del producto
+    When abro el detalle de "Sauce Labs Backpack"
+    Then debería ver la página de detalle de "Sauce Labs Backpack"
+    And el precio del producto en la página de detalle debería ser "$29.99"
+
   Scenario: Volver a la lista de productos desde el detalle de un producto
     Given estoy viendo el detalle de "Sauce Labs Backpack"
     When vuelvo a la lista de productos
@@ -52,6 +58,14 @@ Feature: Catálogo de productos
     And vuelvo a la lista de productos
     Then el botón de "Sauce Labs Bike Light" en el catálogo debería mostrar "Remove"
     And debería ver la cantidad "1" en el icono del carrito de compras
+
+  @ui-consistency @catalog @independent
+  Scenario: Quitar un producto desde su página de detalle actualiza el carrito
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    And abro el detalle de "Sauce Labs Backpack"
+    When quito el producto desde la página de detalle
+    Then el botón de la página de detalle debería mostrar "Add to cart"
+    And no debería ver ninguna cantidad de productos en el icono del carrito de compras
 
   @ui-consistency @catalog @independent
   Scenario: TC-07b - Quitar un producto del catálogo actualiza su botón
