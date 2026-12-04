@@ -6,6 +6,7 @@ Feature: Comportamiento de los distintos compradores
 
   Background:
     Given estoy en la página de inicio de sesión
+    Then debería ver la página de inicio de sesión
 
   @smoke @e2e
   Scenario: CA01 - Un comprador estándar puede completar una compra
