@@ -53,6 +53,13 @@ Capybara.register_driver :saucedemo_chrome do |app|
   options.add_argument('--window-position=0,0')
   options.add_argument('--disable-gpu')
   options.add_argument('--no-sandbox')
+  # El gestor de contraseñas de Chrome puede interferir con el campo de
+  # contraseña justo después de un inicio de sesión correcto (autofill/burbuja
+  # de guardado) y hacer que send_keys no escriba el valor.
+  options.add_preference('credentials_enable_service', false)
+  options.add_preference('profile.password_manager_enabled', false)
+  options.add_preference('profile.password_manager_leak_detection', false)
+  options.add_argument('--disable-features=PasswordLeakDetection,AutofillServerCommunication')
   options.add_argument('--headless=new') if ENV['HEADLESS'] == 'true'
   Capybara::Selenium::Driver.new(app, browser: :chrome, options: options)
 end

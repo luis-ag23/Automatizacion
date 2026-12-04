@@ -40,23 +40,20 @@ El proyecto original indica como entorno de referencia **Windows con Ruby 3.0.2 
 1. Instalar **Ruby con Devkit** en Windows y comprobar que `ruby -v` y `gem -v` funcionan en la terminal.
 2. Instalar **Google Chrome**.
 3. Abrir PowerShell o CMD en la carpeta raíz `Automatizacion`.
-4. Instalar las dependencias usadas por el proyecto:
+4. Instalar las dependencias declaradas en el `Gemfile`:
 
 ```powershell
-gem install cucumber -v 9.2.1 --no-document
-gem install capybara -v 3.40.0 --no-document
-gem install selenium-webdriver -v 4.26.0 --no-document
-gem install rspec -v 3.13.2 --no-document
+bundle install
 ```
 
 Comprobar la instalación:
 
 ```powershell
 ruby -v
-cucumber --version
+bundle exec cucumber --version
 ```
 
-**Nota:** el ZIP no contiene `Gemfile`; por tanto, este README mantiene la instalación directa con `gem install` en lugar de indicar `bundle install`.
+**Nota:** el `Gemfile` fija las versiones de Cucumber, Capybara, Selenium WebDriver y RSpec; `Gemfile.lock` conserva las versiones resueltas para que el entorno local y GitHub Actions usen las mismas. Si se prefiere no usar Bundler, las gemas también pueden instalarse con `gem install`, pero `bundle exec` es la forma recomendada.
 
 ## 4. Ejecución de pruebas
 
@@ -65,19 +62,19 @@ Ejecutar estos comandos desde la carpeta raíz del proyecto.
 ### Ejecutar todos los escenarios
 
 ```powershell
-cucumber features --publish-quiet
+bundle exec cucumber features --publish-quiet
 ```
 
 ### Ejecutar un archivo específico
 
 ```powershell
-cucumber features/01_login.feature --publish-quiet
+bundle exec cucumber features/01_login.feature --publish-quiet
 ```
 
 ### Ejecutar únicamente los escenarios Smoke Test
 
 ```powershell
-cucumber features --tags @smoke --publish-quiet
+bundle exec cucumber features --tags @smoke --publish-quiet
 ```
 
 Actualmente hay **10 escenarios** marcados con `@smoke`, distribuidos entre autenticación, catálogo, checkout, menú y el flujo de compra del comprador estándar.
@@ -88,7 +85,7 @@ En **PowerShell**:
 
 ```powershell
 $env:HEADLESS='true'
-cucumber features --publish-quiet
+bundle exec cucumber features --publish-quiet
 Remove-Item Env:HEADLESS
 ```
 
@@ -96,7 +93,7 @@ En **CMD**:
 
 ```cmd
 set HEADLESS=true
-cucumber features --publish-quiet
+bundle exec cucumber features --publish-quiet
 set HEADLESS=
 ```
 
@@ -107,7 +104,7 @@ Por defecto, Chrome se abre en modo visible. La configuración establece una ven
 La carpeta `reports/` ya existe en el proyecto. Para generar o actualizar el reporte de ejecución:
 
 ```powershell
-cucumber features --publish-quiet --format html --out reports/reportExecution.html
+bundle exec cucumber features --publish-quiet --format html --out reports/reportExecution.html
 ```
 
 Abrir `reports/reportExecution.html` en un navegador para consultar los resultados de **esa ejecución**. Si deseas conservar el reporte anterior, utiliza otro nombre de archivo en `--out`.
@@ -115,10 +112,41 @@ La configuración de soporte carga el JavaScript del formatter en modo binario p
 
 Un reporte debe indicar de forma verificable cuántos escenarios y pasos **pasaron, fallaron o quedaron pendientes**. No debe usarse un reporte antiguo para acreditar que las pruebas actuales funcionan.
 
-## 6. Estructura de carpetas
+## 6. Integración continua (GitHub Actions)
+
+El repositorio incluye un workflow en `.github/workflows/cucumber.yml` que ejecuta la suite automáticamente en cada `git push` y también de forma manual desde la pestaña **Actions** (`workflow_dispatch`).
+
+Qué hace la ejecución:
+
+1. Se inicia una máquina virtual `ubuntu-24.04`, que ya incluye Google Chrome y ChromeDriver.
+2. `ruby/setup-ruby@v1` instala Ruby 3.3 y, con `bundler-cache: true`, las gemas declaradas en el `Gemfile`.
+3. Se ejecuta Cucumber con `HEADLESS=true`, por lo que Chrome corre sin interfaz gráfica:
+
+```bash
+bundle exec cucumber features --publish-quiet \
+  --format progress \
+  --format html --out reports/reportExecution.html
+```
+
+4. Aunque alguna prueba falle (`if: always()`), se publica el reporte HTML como artefacto `cucumber-report-<número de ejecución>`, disponible durante 14 días.
+
+Para revisar una ejecución: **Actions → SauceDemo - Cucumber → Pruebas BDD con Chrome → Artifacts → cucumber-report-...**. El job tiene un límite de 20 minutos.
+
+Para ejecutar solo los escenarios críticos en CI, se puede sustituir el comando por:
+
+```bash
+bundle exec cucumber features --tags @smoke --publish-quiet
+```
+
+El push a `main` es la evidencia de CI; conviene adjuntar en la presentación una captura de la ejecución en verde y el reporte descargado.
+
+## 7. Estructura de carpetas
 
 ```text
 Automatizacion/
+├── .github/
+│   └── workflows/
+│       └── cucumber.yml
 ├── features/
 │   ├── 01_login.feature
 │   ├── 02_inventory.feature
@@ -138,10 +166,13 @@ Automatizacion/
 │   │   └── saucedemoPage.rb
 │   └── support/
 │       ├── constants.rb
-│       └── env.rb
+│       ├── env.rb
+│       └── hooks.rb
 ├── reports/
 │   ├── reportFinal.html
 │   └── smoke_report_grupo_4.html
+├── Gemfile
+├── Gemfile.lock
 └── readme.md
 ```
 
@@ -151,10 +182,13 @@ Automatizacion/
 - `features/step_definitions/*Steps.rb`: implementación de los pasos y verificaciones.
 - `features/step_definitions/saucedemoPage.rb`: clase `SauceDemoPage` con selectores (CSS y XPath) y acciones sobre la interfaz.
 - `features/support/constants.rb`: datos compartidos (URLs, catálogo esperado y datos de entrega).
-- `features/support/env.rb`: inicialización de Capybara/Selenium, configuración de Chrome, tiempo de espera de 10 segundos y hooks `Before`/`After` (captura de pantalla ante fallos).
+- `features/support/env.rb`: inicialización de Capybara/Selenium, configuración de Chrome (ventana, modo headless con `HEADLESS=true`) y tiempo de espera de 10 segundos.
+- `features/support/hooks.rb`: hooks `Before`/`After`; el `After` guarda captura de pantalla y volcado de texto cuando un escenario falla.
+- `.github/workflows/cucumber.yml`: ejecución automática de la suite en GitHub Actions y publicación del reporte HTML como artefacto.
+- `Gemfile` y `Gemfile.lock`: dependencias y versiones resueltas para `bundle exec`.
 - `reports/`: reportes HTML generados en ejecuciones anteriores.
 
-## 7. Datos de prueba
+## 8. Datos de prueba
 
 **Aplicación:** https://www.saucedemo.com/
 
@@ -171,7 +205,7 @@ Automatizacion/
 
 Son cuentas de pruebas provistas por SauceDemo; no se deben utilizar credenciales personales.
 
-## 8. Relación con las historias de usuario de Trello
+## 9. Relación con las historias de usuario de Trello
 
 | Historia | Alcance | Ubicación en el código |
 | --- | --- | --- |
@@ -186,7 +220,7 @@ Son cuentas de pruebas provistas por SauceDemo; no se deben utilizar credenciale
 
 Esta tabla indica dónde se encuentran los escenarios actuales; **no certifica que todos los criterios de aceptación de cada HU ya estén automatizados**. El backlog de Trello incluye más escenarios que el código de esta versión.
 
-## 9. Recomendaciones para continuar el sprint
+## 10. Recomendaciones para continuar el sprint
 
 1. Ejecutar nuevamente los **65 escenarios actuales** y conservar el informe HTML actualizado.
 2. Corregir las pruebas fallidas o con aserciones insuficientes antes de contabilizarlas como aprobadas.

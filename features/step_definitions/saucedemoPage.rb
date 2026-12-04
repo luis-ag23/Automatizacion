@@ -1,3 +1,4 @@
+require 'fileutils'
 require_relative '../support/constants'
 
 class SauceDemoPage
@@ -5,6 +6,16 @@ class SauceDemoPage
 
   def initialize(session = Capybara.current_session)
     @session = session
+  end
+
+  # Trazas opcionales para depurar la cuenta lenta: activar con LOGIN_DEBUG=true.
+  def debug_log(message)
+    return unless ENV['LOGIN_DEBUG'] == 'true'
+
+    FileUtils.mkdir_p('reports')
+    File.open(File.join('reports', 'login_debug.log'), 'a') do |file|
+      file.puts("#{Time.now.strftime('%H:%M:%S.%L')} #{message}")
+    end
   end
 
   def clean_state
@@ -33,16 +44,29 @@ class SauceDemoPage
   def set_field_persistently(selector, value)
     return if value.to_s.empty?
 
-    deadline = Time.now + 5
+    started = Time.now
+    deadline = started + 5
 
     loop do
       begin
         field = @session.find(selector)
-        return if field.value == value
-
         field.set(value)
-      rescue StandardError
-        # Elemento no disponible todavía o se volvió stale; reintentamos.
+        sleep 0.2
+        current = @session.find(selector).value
+        if current != value
+          # Si send_keys no deja el valor (autofill del gestor de contraseñas),
+          # se escribe por DOM disparando los eventos que React escucha.
+          set_field_with_events(selector, value)
+          sleep 0.1
+          current = @session.find(selector).value
+        end
+        debug_log("set #{selector}: #{current.inspect} tras #{(Time.now - started).round(2)}s")
+        return if current == value
+      rescue StandardError => e
+        debug_log(
+          "set #{selector}: #{e.class} " \
+          "#{e.message.to_s.lines.first.to_s.strip} tras #{(Time.now - started).round(2)}s"
+        )
         return if Time.now > deadline
       end
 
@@ -50,6 +74,24 @@ class SauceDemoPage
 
       sleep 0.1
     end
+  end
+
+  # Escribe el valor directamente en el DOM y dispara los eventos que React
+  # escucha, de modo que el estado del formulario quede sincronizado.
+  def set_field_with_events(selector, value)
+    @session.execute_script(<<~JS, selector, value)
+      const element = document.querySelector(arguments[0]);
+      if (!element) return false;
+
+      const setter = Object.getOwnPropertyDescriptor(
+        window.HTMLInputElement.prototype,
+        'value'
+      ).set;
+      setter.call(element, arguments[1]);
+      element.dispatchEvent(new Event('input', { bubbles: true }));
+      element.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    JS
   end
 
   def click_login
@@ -71,19 +113,44 @@ class SauceDemoPage
   end
 
   def submit_login(username, password)
+    debug_log("submit_login usuario=#{username} pass_len=#{password.to_s.length}")
+
     6.times do |attempt|
-      open_login if attempt.positive?
+      # Recargar solo si ya no estamos en el formulario. Las cuentas lentas
+      # tardan en hidratar React: si se recarga en cada reintento, se vuelve a
+      # escribir antes de que los eventos estén activos y el campo se pierde.
+      open_login if attempt.positive? && !login_page?(wait: 0)
+
+      # Cerrar el error del intento anterior: si sigue visible, la espera lo
+      # confundiría con el resultado del nuevo envío.
+      dismiss_error_message if has_error_message?(wait: 0)
+      debug_log("intento #{attempt + 1} url=#{@session.current_url}")
 
       enter_username(username)
       enter_password(password)
+      debug_log(
+        "antes de clic usuario=#{field_value('[data-test="username"]').inspect} " \
+        "pass=#{field_value('[data-test="password"]').inspect}"
+      )
+
       click_login
       if wait_for_login_outcome(60)
-        return true if products_page?(wait: 0)
+        loaded = products_page?(wait: 0)
+        current_error = begin
+          has_error_message?(wait: 0) ? error_message : nil
+        rescue StandardError
+          nil
+        end
+        debug_log("resultado productos=#{loaded} error=#{current_error.inspect}")
+
+        return true if loaded
 
         # Sin mensaje de error pero el catálogo aún no apareció (cuenta lenta).
         # Esperar explícitamente a que cargue antes de considerar el login exitoso.
-        unless has_error_message?(wait: 0)
-          return true if wait_for_products(60)
+        unless current_error
+          loaded = wait_for_products(60)
+          debug_log("sin error; catalogo tras espera=#{loaded}")
+          return true if loaded
         end
 
         # The slow demo account can lose a field while React re-renders. Retry
@@ -91,15 +158,23 @@ class SauceDemoPage
         missing_typed_field = [
           'Epic sadface: Username is required',
           'Epic sadface: Password is required'
-        ].include?(error_message) && !username.to_s.empty? && !password.to_s.empty?
-        next if missing_typed_field
+        ].include?(current_error) && !username.to_s.empty? && !password.to_s.empty?
+        if missing_typed_field
+          debug_log('campo perdido; se reintenta sin recargar')
+          next
+        end
 
         return true
       end
 
+      debug_log("sin resultado tras 60s url=#{@session.current_url}")
       if login_page?(wait: 0) && !has_error_message?(wait: 0)
         enter_username(username)
         enter_password(password)
+        debug_log(
+          "fallback js usuario=#{field_value('[data-test="username"]').inspect} " \
+          "pass=#{field_value('[data-test="password"]').inspect}"
+        )
         click_login_with_js
         return true if wait_for_login_outcome(30)
       end
@@ -109,7 +184,14 @@ class SauceDemoPage
       return true if recover_catalog(30)
     end
 
+    debug_log('submit_login agotó los intentos sin éxito')
     false
+  end
+
+  def field_value(selector)
+    @session.find(selector).value
+  rescue StandardError
+    nil
   end
 
   def recover_catalog(seconds)
