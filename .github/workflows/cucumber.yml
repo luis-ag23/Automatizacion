@@ -1,0 +1,48 @@
+name: SauceDemo - Cucumber
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  automated-tests:
+    name: Pruebas BDD con Chrome
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      HEADLESS: 'true'
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Ruby e instalar gemas
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+
+      - name: Comprobar Chrome
+        run: google-chrome --version
+
+      - name: Preparar carpeta de reportes
+        run: mkdir -p reports
+
+      - name: Ejecutar todos los escenarios Cucumber
+        run: >-
+          bundle exec cucumber features
+          --publish-quiet
+          --format progress
+          --format html --out reports/reportExecution.html
+
+      - name: Guardar reporte HTML (incluso con pruebas fallidas)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cucumber-report-${{ github.run_number }}
+          path: reports/reportExecution.html
+          if-no-files-found: warn
+          retention-days: 14

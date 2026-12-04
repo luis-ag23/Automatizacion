@@ -231,4 +231,4 @@ Esta tabla indica dónde se encuentran los escenarios actuales; **no certifica q
 
 ---
 
-**Estado de este README:** actualizado conforme a los archivos presentes en el repositorio. Se agregaron 5 escenarios nuevos (total 65 definidos). La última ejecución completa registrada en `reports/` aprobó 60 escenarios y 497 pasos; se recomienda ejecutar la suite completa para validar los 65 escenarios actuales.
+**Estado de este README:** actualizado conforme a los archivos presentes en el repositorio. Se agregaron 5 escenarios nuevos (total 65 definidos). La última ejecución local completa registró 64/65: falló `TC-14b` porque el gestor de contraseñas de Chrome impedía escribir en el campo de contraseña tras un login previo. Tras desactivar el autofill y añadir una escritura compatible con React, `01_login.feature` pasa 9/9 escenarios (48 pasos). La validación de los 65 escenarios queda a cargo de la ejecución de GitHub Actions, cuyo reporte HTML se publica como artefacto.
