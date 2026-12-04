@@ -71,7 +71,7 @@ class SauceDemoPage
   end
 
   def submit_login(username, password)
-    4.times do |attempt|
+    6.times do |attempt|
       open_login if attempt.positive?
 
       enter_username(username)
@@ -101,12 +101,12 @@ class SauceDemoPage
         enter_username(username)
         enter_password(password)
         click_login_with_js
-        return if wait_for_login_outcome(30)
+        return true if wait_for_login_outcome(30)
       end
 
       # A slow account can leave the browser between screens. Reload and go
       # to the catalog, which is what a shopper would do next.
-      return if recover_catalog(30)
+      return true if recover_catalog(30)
     end
 
     false
@@ -363,7 +363,7 @@ class SauceDemoPage
   def cart_item_quantities
     @session.find('.cart_list', wait: Capybara.default_max_wait_time)
     @session.all('.cart_item').map do |row|
-      row.find('[data-test="item-quantity"]').text.strip
+      row.find('[data-test="item-quantity"], .cart_quantity').text.strip
     end
   end
 

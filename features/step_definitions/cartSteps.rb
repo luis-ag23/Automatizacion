@@ -65,5 +65,5 @@ end
 Then('cada producto del carrito debería tener cantidad {string}') do |expected_quantity|
   quantities = @app.cart_item_quantities
   expect(quantities).not_to be_empty
-  expect(quantities).to all(eq(expected_quantity))
+  expect(quantities.uniq).to eq([expected_quantity])
 end
