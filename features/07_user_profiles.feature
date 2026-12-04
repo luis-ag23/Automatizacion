@@ -20,7 +20,7 @@ Feature: Comportamiento de los distintos compradores
     Then debería ver el mensaje de error "Epic sadface: Sorry, this user has been locked out."
     And debería permanecer en la página de inicio de sesión
     When inicio sesión con el usuario "standard_user" y la contraseña "secret_sauce"
-    Then debería estar en el catálogo de productos en la ruta "/inventory.html", con el encabezado "Products" y exactamente 6 productos visibles
+    Then debería estar en el catálogo de productos con el encabezado "Products" y exactamente 6 productos visibles
 
   @performance
   Scenario: CA04 - Un comprador con una cuenta lenta puede iniciar sesión y usar el carrito

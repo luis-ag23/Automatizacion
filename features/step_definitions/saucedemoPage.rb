@@ -586,6 +586,12 @@ class SauceDemoPage
     @session.has_css?('[data-test="error"]', wait: wait)
   end
 
+  # Espera a que el error desaparezca. No alcanza con has_css?: el mensaje
+  # puede seguir en el DOM un instante mientras React cambia de pantalla.
+  def wait_for_no_error_message(wait: 5)
+    @session.has_no_css?('[data-test="error"]', wait: wait, visible: true)
+  end
+
   def checkout_information?(wait: Capybara.default_max_wait_time)
     @session.has_css?('[data-test="firstName"]', wait: wait) &&
       @session.has_css?('[data-test="continue"]', wait: wait)

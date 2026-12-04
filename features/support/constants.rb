@@ -1,5 +1,6 @@
 module SauceDemo
   LOGIN_URL = 'https://www.saucedemo.com/'.freeze
+  INVENTORY_PATH = '/inventory.html'.freeze
   SAUCE_LABS_URL = 'https://saucelabs.com/'.freeze
   SAUCE_LABS_ERROR_URL = 'https://saucelabs.com/error/404'.freeze
   ORDER_CONFIRMATION = 'Thank you for your order!'.freeze

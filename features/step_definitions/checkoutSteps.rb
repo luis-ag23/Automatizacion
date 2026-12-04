@@ -97,5 +97,5 @@ When('continúo al siguiente paso sin completar mis datos') do
 end
 
 Then('el mensaje de error ya no debería ser visible') do
-  expect(@app.has_error_message?).to be(false)
+  expect(@app.wait_for_no_error_message(wait: 5)).to be(true)
 end

@@ -1,5 +1,6 @@
 require 'uri'
 require 'rspec/expectations'
+require_relative '../support/constants'
 World(RSpec::Matchers)
 
 Given('estoy en la página de inicio de sesión') do
@@ -29,11 +30,11 @@ Then('estoy en la página de productos') do
     "Se esperaba estar en el catálogo de productos; estado observado: #{@app.product_catalog_summary.inspect}"
 end
 
-Then('debería estar en el catálogo de productos en la ruta {string}, con el encabezado {string} y exactamente {int} productos visibles') do |expected_path, expected_heading, expected_count|
+Then('debería estar en el catálogo de productos con el encabezado {string} y exactamente {int} productos visibles') do |expected_heading, expected_count|
   summary = @app.product_catalog_summary
   actual_path = URI.parse(summary[:url]).path
 
-  expect(actual_path).to eq(expected_path),
+  expect(actual_path).to eq(SauceDemo::INVENTORY_PATH),
     "La ruta debería identificar el catálogo; URL observada: #{summary[:url]}"
   expect(summary[:heading]).to eq(expected_heading),
     "El encabezado debería ubicar al comprador en el catálogo; estado observado: #{summary.inspect}"

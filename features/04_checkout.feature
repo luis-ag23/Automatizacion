@@ -9,6 +9,14 @@ Feature: Pago
     And ingreso la contraseña "secret_sauce" en el campo de contraseña
     And hago clic en el botón de iniciar sesión
     And estoy en la página de productos
+    Then debería ver exactamente estos productos y precios en el catálogo:
+      | producto                          | precio |
+      | Sauce Labs Backpack               | $29.99 |
+      | Sauce Labs Bike Light             | $9.99  |
+      | Sauce Labs Bolt T-Shirt           | $15.99 |
+      | Sauce Labs Fleece Jacket          | $49.99 |
+      | Sauce Labs Onesie                 | $7.99  |
+      | Test.allTheThings() T-Shirt (Red) | $15.99 |
 
   @smoke
   Scenario: Revisar el total del pedido antes de pagar

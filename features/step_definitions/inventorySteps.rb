@@ -13,7 +13,9 @@ Then('debería ver exactamente estos productos en el catálogo:') do |table|
 end
 
 Then('debería ver exactamente estos productos y precios en el catálogo:') do |table|
-  actual = @catalog_entries.map { |entry| { 'producto' => entry['product'], 'precio' => entry['price'] } }
+  actual = @app.product_catalog_entries.map do |entry|
+    { 'producto' => entry['product'], 'precio' => entry['price'] }
+  end
   expect(actual).to match_array(table.hashes)
 end
 

@@ -9,7 +9,7 @@ Feature: Inicio de sesión
     When ingreso el usuario "standard_user" en el campo de usuario
     And ingreso la contraseña "secret_sauce" en el campo de contraseña
     And hago clic en el botón de iniciar sesión
-    Then debería estar en el catálogo de productos en la ruta "/inventory.html", con el encabezado "Products" y exactamente 6 productos visibles
+    Then debería estar en el catálogo de productos con el encabezado "Products" y exactamente 6 productos visibles
     And no debería ver ninguna cantidad de productos en el icono del carrito de compras
 
   @validation
@@ -49,7 +49,7 @@ Feature: Inicio de sesión
     When ingreso el usuario "performance_glitch_user" en el campo de usuario
     And ingreso la contraseña "secret_sauce" en el campo de contraseña
     And hago clic en el botón de iniciar sesión
-    Then debería estar en el catálogo de productos en la ruta "/inventory.html", con el encabezado "Products" y exactamente 6 productos visibles
+    Then debería estar en el catálogo de productos con el encabezado "Products" y exactamente 6 productos visibles
 
   @performance @user-profile @independent
   Scenario: TC-14b - Un comprador con una cuenta lenta puede agregar un producto al carrito
