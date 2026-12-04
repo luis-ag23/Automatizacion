@@ -40,6 +40,14 @@ Feature: Pago
     When cancelo el pago
     Then debería ver la página de productos
 
+  @navigation @checkout @independent
+  Scenario: Cancelar el pago desde la página de información vuelve al carrito
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    And voy a la página de información de pago
+    When cancelo el pago
+    Then debería ver la página del carrito
+    And el carrito debería contener el producto "Sauce Labs Backpack"
+
   @resilience @session @independent
   Scenario: TC-03 - El resumen del pedido sigue ahí después de actualizar la página
     Given he agregado el producto "Sauce Labs Backpack" al carrito
@@ -75,6 +83,13 @@ Feature: Pago
     Then debería ver el resumen del pedido
     And debería ver el método de pago "SauceCard #31337"
     And el total debería ser "$17.27"
+
+  @checkout @independent
+  Scenario: El resumen del pedido muestra la información de envío
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    And avanzo por el pago con datos de entrega válidos
+    Then debería ver el resumen del pedido
+    And debería ver la información de envío "Free Pony Express Delivery!"
 
   @business-rules @calculation @smoke @independent
   Scenario: TC-10 - El subtotal, el impuesto y el total final son correctos para varios productos

@@ -315,15 +315,16 @@ class SauceDemoPage
     @session.find('.cart_list', wait: Capybara.default_max_wait_time)
   end
 
+  def cart_page?(wait: Capybara.default_max_wait_time)
+    @session.has_css?('.cart_list', wait: wait) &&
+      @session.has_css?('[data-test="continue-shopping"]', wait: wait)
+  end
+
   def cart_items
-    # Wait until the cart or order summary has rendered before reading it.
     @session.find('.cart_list', wait: Capybara.default_max_wait_time)
     @session.all('.cart_item [data-test="inventory-item-name"]').map(&:text)
   end
 
-  # XPath is used here for exact, whitespace-normalised text matching. A CSS
-  # locator can find the row by product name, but it cannot guarantee an exact
-  # match the way normalize-space() does.
   def cart_row(name)
     name_literal = xpath_literal(name)
     @session.find(
@@ -356,6 +357,13 @@ class SauceDemoPage
     @session.all('.cart_item').each_with_object({}) do |row, prices|
       name = row.find('[data-test="inventory-item-name"]').text.strip
       prices[name] = row.find('[data-test="inventory-item-price"]').text.strip
+    end
+  end
+
+  def cart_item_quantities
+    @session.find('.cart_list', wait: Capybara.default_max_wait_time)
+    @session.all('.cart_item').map do |row|
+      row.find('[data-test="item-quantity"]').text.strip
     end
   end
 
@@ -394,6 +402,10 @@ class SauceDemoPage
     @session.find('[data-test="payment-info-value"]').text.strip
   end
 
+  def shipping_information
+    @session.find('[data-test="shipping-info-value"]').text.strip
+  end
+
   def confirmation_message
     @session.find('[data-test="complete-header"]').text
   end
@@ -418,6 +430,18 @@ class SauceDemoPage
 
   def add_to_cart_detail
     @session.find('button[data-test^="add-to-cart"]').click
+  end
+
+  def remove_from_detail
+    @session.find('button[data-test^="remove"]').click
+  end
+
+  def detail_button_text
+    @session.find('.inventory_details_desc_container button.btn_inventory').text.strip
+  end
+
+  def detail_price
+    @session.find('[data-test="inventory-item-price"]').text.strip
   end
 
   def remove_from_catalog(name)

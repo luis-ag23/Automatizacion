@@ -59,6 +59,13 @@ Feature: Carrito de compras
       | Sauce Labs Backpack |
       | Sauce Labs Onesie   |
 
+  @cart @independent
+  Scenario: El carrito muestra la cantidad de cada producto
+    Given he agregado el producto "Sauce Labs Backpack" al carrito
+    And he agregado el producto "Sauce Labs Bike Light" al carrito
+    When abro el carrito de compras
+    Then cada producto del carrito debería tener cantidad "1"
+
   @edge-case @empty-state @independent
   Scenario: TC-11 - Un carrito vacío no permite completar un pedido
     Given tengo un carrito de compras vacío

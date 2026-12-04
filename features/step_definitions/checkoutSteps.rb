@@ -65,6 +65,10 @@ Then('debería ver el método de pago {string}') do |method|
   expect(@app.payment_information).to eq(method)
 end
 
+Then('debería ver la información de envío {string}') do |shipping|
+  expect(@app.shipping_information).to eq(shipping)
+end
+
 When('confirmo mi pedido') do
   @app.finish_checkout
 end
