@@ -4,22 +4,9 @@ Feature: Catálogo de productos
   Quiero ver los productos y elegir los que me gustan
 
   Background:
-    Given estoy en la página de inicio de sesión
-    When ingreso el usuario "standard_user" en el campo de usuario
-    And ingreso la contraseña "secret_sauce" en el campo de contraseña
-    And hago clic en el botón de iniciar sesión
-    Then debería ver la página de productos
-    And debería ver exactamente estos productos y precios en el catálogo:
-      | producto                          | precio |
-      | Sauce Labs Backpack               | $29.99 |
-      | Sauce Labs Bike Light             | $9.99  |
-      | Sauce Labs Bolt T-Shirt           | $15.99 |
-      | Sauce Labs Fleece Jacket          | $49.99 |
-      | Sauce Labs Onesie                 | $7.99  |
-      | Test.allTheThings() T-Shirt (Red) | $15.99 |
+    Given he iniciado sesión como comprador estándar
 
   Scenario: El catálogo muestra los seis productos
-    When observo la lista de productos
     Then debería ver exactamente estos productos y precios en el catálogo:
       | producto                          | precio |
       | Sauce Labs Backpack               | $29.99 |
@@ -35,15 +22,17 @@ Feature: Catálogo de productos
     And el botón de "Sauce Labs Backpack" en el catálogo debería mostrar "Remove"
 
   Scenario Outline: Ordenar el catálogo
+    Given el catálogo está ordenado por "<orden inicial>"
     When ordeno los productos por "<opción>"
-    Then los productos deberían estar ordenados por "<orden>"
+    Then la opción de orden seleccionada debería seguir siendo "<opción>"
+    And los productos deberían estar ordenados por "<orden>"
 
     Examples:
-      | opción              | orden                   |
-      | Name (A to Z)       | nombre de A a Z         |
-      | Name (Z to A)       | nombre de Z a A         |
-      | Price (low to high) | precio de menor a mayor |
-      | Price (high to low) | precio de mayor a menor |
+      | orden inicial | opción              | orden                   |
+      | Name (Z to A) | Name (A to Z)       | nombre de A a Z         |
+      | Name (A to Z) | Name (Z to A)       | nombre de Z a A         |
+      | Name (A to Z) | Price (low to high) | precio de menor a mayor |
+      | Name (A to Z) | Price (high to low) | precio de mayor a menor |
 
   Scenario: Ver el detalle de un producto
     When abro el detalle de "Sauce Labs Backpack"
@@ -102,11 +91,11 @@ Feature: Catálogo de productos
   @ui-consistency @sorting @independent
   Scenario: TC-09 - Ordenamiento alfabético inverso del catálogo (Z a A)
     When ordeno los productos por "Name (Z to A)"
-    Then el primer producto visible debería ser "Test.allTheThings() T-Shirt (Red)"
-    And el último producto visible debería ser "Sauce Labs Backpack"
+    Then la opción de orden seleccionada debería seguir siendo "Name (Z to A)"
+    And los productos deberían estar ordenados por "nombre de Z a A"
 
   @ui-consistency @sorting @independent
-  Scenario: CA06 - Agregar un producto al carrito actualiza el contador y conserva el orden seleccionado
+  Scenario: INV-CA06 - Agregar un producto al carrito actualiza el contador y conserva el orden seleccionado
     When ordeno los productos por "Price (low to high)"
     And agrego el producto "Sauce Labs Onesie" al carrito
     Then debería ver la cantidad "1" en el icono del carrito de compras

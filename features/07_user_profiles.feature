@@ -6,7 +6,6 @@ Feature: Comportamiento de los distintos compradores
 
   Background:
     Given estoy en la página de inicio de sesión
-    Then debería ver la página de inicio de sesión
 
   @smoke @e2e
   Scenario: CA01 - Un comprador estándar puede completar una compra
@@ -16,7 +15,7 @@ Feature: Comportamiento de los distintos compradores
     Then debería ver la confirmación "Thank you for your order!"
 
   @security
-  Scenario: CA02 - Un intento fallido con una cuenta bloqueada no impide iniciar sesión con una cuenta válida
+  Scenario: PROFILE-CA02 - Un intento fallido con una cuenta bloqueada no impide iniciar sesión con una cuenta válida
     Given he intentado iniciar sesión con el usuario "locked_out_user" y la contraseña "secret_sauce"
     Then debería ver el mensaje de error "Epic sadface: Sorry, this user has been locked out."
     And debería permanecer en la página de inicio de sesión
@@ -24,7 +23,7 @@ Feature: Comportamiento de los distintos compradores
     Then debería estar en el catálogo de productos con el encabezado "Products" y exactamente 6 productos visibles
 
   @performance
-  Scenario: CA04 - Un comprador con una cuenta lenta puede iniciar sesión y usar el carrito
+  Scenario: PROFILE-CA04 - Un comprador con una cuenta lenta puede iniciar sesión y usar el carrito
     Given he iniciado sesión como "performance_glitch_user" con la contraseña "secret_sauce"
     When agrego el producto "Sauce Labs Backpack" al carrito
     Then debería ver la cantidad "1" en el icono del carrito de compras
@@ -41,7 +40,7 @@ Feature: Comportamiento de los distintos compradores
     And no debería ver ninguna cantidad de productos en el icono del carrito de compras
 
   @error-user
-  Scenario: CA05b - El usuario con errores ve un aviso al ordenar el catálogo
+  Scenario: PROFILE-CA05b - El usuario con errores ve un aviso al ordenar el catálogo
     Given he iniciado sesión como "error_user" con la contraseña "secret_sauce"
     When intento ordenar el catálogo por "Name (Z to A)"
     Then debería mostrarse la alerta de error de ordenamiento "Sorting is broken! This error has been reported to Backtrace."

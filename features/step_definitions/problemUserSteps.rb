@@ -13,6 +13,8 @@ Then('estos productos deberían mostrar una imagen de reemplazo en su lugar:') d
   end
 end
 
-Then('debería ser redirigido a la página 404 de Sauce Labs') do
+Then('debería ver la página de error 404 de Sauce Labs') do
   expect(@app.current_url).to start_with(SauceDemo::SAUCE_LABS_ERROR_URL)
+  expect(@app.page_title).to eq('Not Found')
+  expect(@app.page_text).to include('Page Not Found')
 end

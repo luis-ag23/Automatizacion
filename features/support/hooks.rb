@@ -21,6 +21,8 @@ After do |scenario|
       body: page.evaluate_script('document.body ? document.body.innerText : ""')
     }
     File.write(info_path, info.map { |key, value| "#{key}:\n#{value}\n" }.join("\n"))
+    attach(path)
+    attach(File.read(info_path), 'text/plain', File.basename(info_path))
   rescue StandardError => e
     warn "Could not save a screenshot: #{e.message}"
   end

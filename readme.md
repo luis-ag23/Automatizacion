@@ -17,12 +17,13 @@ El repositorio contiene **7 archivos `.feature` y 65 escenarios ejecutables defi
 | `07_user_profiles.feature` | Comportamiento de cuentas estándar, bloqueada, lenta, con errores y visual | 8 |
 | **Total** | | **65** |
 
-- **Objetivo del sprint:** automatizar 45 escenarios.
-- **Escenarios definidos actualmente:** 65 de 45 (144,4 % del objetivo por cantidad definida).
-- **Escenarios adicionales necesarios para alcanzar el objetivo:** 0 (se superó el objetivo por 20 escenarios).
+- **Objetivo del sprint (board/checkpoint):** 65 escenarios planificados.
+- **Escenarios definidos actualmente:** 65.
 - **Escenarios etiquetados `@smoke`:** 10.
+- **Última ejecución local:** 65/65 escenarios y 364/364 pasos en verde (2026-12-10, Chrome headless).
+- **Defecto conocido:** `TC-11` documenta que SauceDemo permite completar un pedido con el carrito vacío; está etiquetado `@defect`.
 
-**Importante:** «definidos» no equivale a «ejecutados y aprobados». Los archivos HTML de `reports/` corresponden a ejecuciones previas; para conocer el estado de los 65 escenarios actuales es necesario volver a ejecutar la suite y generar un reporte nuevo.
+**Importante:** «definido» no equivale a «ejecutado y aprobado». Los reportes generados en `reports/` corresponden a una ejecución concreta y no se versionan; el reporte de la última ejecución se genera en `reports/reportExecution.html` y en GitHub Actions. No debe usarse un reporte antiguo como evidencia de los cambios actuales.
 
 ## 2. Tecnologías
 
@@ -128,7 +129,7 @@ bundle exec cucumber features --publish-quiet \
   --format html --out reports/reportExecution.html
 ```
 
-4. Aunque alguna prueba falle (`if: always()`), se publica el reporte HTML como artefacto `cucumber-report-<número de ejecución>`, disponible durante 14 días.
+4. Aunque alguna prueba falle (`if: always()`), se publica la carpeta `reports/` completa como artefacto `cucumber-report-<número de ejecución>`, disponible durante 14 días. El artifact incluye el HTML, los screenshots y los volcados de texto; además, el hook `After` adjunta esas evidencias dentro del propio HTML.
 
 Para revisar una ejecución: **Actions → SauceDemo - Cucumber → Pruebas BDD con Chrome → Artifacts → cucumber-report-...**. El job tiene un límite de 20 minutos.
 
@@ -147,6 +148,8 @@ Automatizacion/
 ├── .github/
 │   └── workflows/
 │       └── cucumber.yml
+├── docs/
+│   └── analisis-checkpoint-2.md
 ├── features/
 │   ├── 01_login.feature
 │   ├── 02_inventory.feature
@@ -169,8 +172,9 @@ Automatizacion/
 │       ├── env.rb
 │       └── hooks.rb
 ├── reports/
-│   ├── reportFinal.html
-│   └── smoke_report_grupo_4.html
+│   ├── .gitkeep
+│   ├── reportExecution.html   (generado, ignorado por Git)
+│   └── screenshots/           (generado, ignorado por Git)
 ├── Gemfile
 ├── Gemfile.lock
 └── readme.md
@@ -183,10 +187,11 @@ Automatizacion/
 - `features/step_definitions/saucedemoPage.rb`: clase `SauceDemoPage` con selectores (CSS y XPath) y acciones sobre la interfaz.
 - `features/support/constants.rb`: datos compartidos (URLs, catálogo esperado y datos de entrega).
 - `features/support/env.rb`: inicialización de Capybara/Selenium, configuración de Chrome (ventana, modo headless con `HEADLESS=true`) y tiempo de espera de 10 segundos.
-- `features/support/hooks.rb`: hooks `Before`/`After`; el `After` guarda captura de pantalla y volcado de texto cuando un escenario falla.
-- `.github/workflows/cucumber.yml`: ejecución automática de la suite en GitHub Actions y publicación del reporte HTML como artefacto.
+- `features/support/hooks.rb`: hooks `Before`/`After`; el `After` guarda captura de pantalla y volcado de texto cuando un escenario falla, y los adjunta al reporte HTML.
+- `.github/workflows/cucumber.yml`: ejecución automática de la suite en GitHub Actions y publicación de `reports/` completo como artefacto.
 - `Gemfile` y `Gemfile.lock`: dependencias y versiones resueltas para `bundle exec`.
-- `reports/`: reportes HTML generados en ejecuciones anteriores.
+- `docs/analisis-checkpoint-2.md`: análisis técnico del checkpoint, hallazgos y plan de mejoras.
+- `reports/`: carpeta de salida; el HTML de la última ejecución y las capturas de fallos se generan localmente y no se versionan en Git.
 
 ## 8. Datos de prueba
 
@@ -224,11 +229,16 @@ Esta tabla indica dónde se encuentran los escenarios actuales; **no certifica q
 
 1. Ejecutar nuevamente los **65 escenarios actuales** y conservar el informe HTML actualizado.
 2. Corregir las pruebas fallidas o con aserciones insuficientes antes de contabilizarlas como aprobadas.
-3. El objetivo de **45 escenarios** ya está cubierto y superado por 20; no se requieren escenarios adicionales por cantidad.
+3. El objetivo de **65 escenarios** está cubierto; no se requieren escenarios adicionales por cantidad.
 4. Mantener la cobertura de etiquetas `@smoke` alineada con los flujos críticos de autenticación, catálogo, carrito y checkout (hoy son **10** escenarios).
 5. Mantener sincronizados **Trello, los archivos `.feature`, el código y los reportes de ejecución**.
 6. Registrar en cada tarjeta el responsable, estado, archivo asociado y evidencia verificable.
+7. Revisar el defecto `TC-11` y decidir si se corrige la expectativa o se mantiene como `@defect` documentado.
+
+## 11. Defectos conocidos
+
+- **TC-11 — Carrito vacío:** SauceDemo permite iniciar el checkout, continuar al resumen y confirmar un pedido con el carrito vacío (`Total: $0.00`). El escenario documenta el comportamiento actual y está etiquetado `@defect`; el comportamiento esperado sería bloquear el checkout o impedir la confirmación. No debe confundirse este caso con una validación de “carrito vacío bloquea la compra”: la aplicación no lo bloquea.
 
 ---
 
-**Estado de este README:** actualizado conforme a los archivos presentes en el repositorio. Se agregaron 5 escenarios nuevos (total 65 definidos). La última ejecución local completa registró 64/65: falló `TC-14b` porque el gestor de contraseñas de Chrome impedía escribir en el campo de contraseña tras un login previo. Tras desactivar el autofill y añadir una escritura compatible con React, `01_login.feature` pasa 9/9 escenarios (48 pasos). La validación de los 65 escenarios queda a cargo de la ejecución de GitHub Actions, cuyo reporte HTML se publica como artefacto.
+**Estado de este README:** actualizado al 2026-12-10. La rama `mejoras/checkpoint-3` corrigió los Backgrounds, reforzó las validaciones de ordenamiento, TC-11, detalle y 404, y mejoró la evidencia de CI. La última ejecución local completa registró **65/65 escenarios y 364/364 pasos en verde** con Chrome headless. La validación final queda a cargo de GitHub Actions, que publica `reports/` completo y adjunta las capturas al HTML.

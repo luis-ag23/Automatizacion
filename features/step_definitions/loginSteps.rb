@@ -11,6 +11,12 @@ Given('soy un visitante que no ha iniciado sesión') do
   @app.open_login
 end
 
+Given('he iniciado sesión como comprador estándar') do
+  @app.submit_login('standard_user', 'secret_sauce')
+  expect(@app.products_page?(wait: 45)).to be(true),
+    "Se esperaba el catálogo tras iniciar sesión; estado observado: #{@app.product_catalog_summary.inspect}"
+end
+
 Given('ingreso el usuario {string} en el campo de usuario') do |username|
   @login_username = username
   @app.enter_username(username)
@@ -22,7 +28,7 @@ Given('ingreso la contraseña {string} en el campo de contraseña') do |password
 end
 
 Given('hago clic en el botón de iniciar sesión') do
-  @app.submit_login(@login_username, @login_password)
+  @app.click_login
 end
 
 Then('estoy en la página de productos') do
@@ -54,19 +60,24 @@ end
 
 Then('debería ver la página de inicio de sesión') do
   expect(@app).to be_login_page
+  expect(URI.parse(@app.current_url).path).to eq('/')
 end
 
 Then('debería permanecer en la página de inicio de sesión') do
   expect(@app).to be_login_page
+  expect(URI.parse(@app.current_url).path).to eq('/')
 end
 
 Then('deberían llevarme de vuelta a la página de inicio de sesión') do
   expect(@app).to be_login_page
+  expect(URI.parse(@app.current_url).path).to eq('/')
 end
 
 Then('debería ver la página de productos') do
   expect(@app.products_page?(wait: 45)).to be(true),
     "Se esperaba estar en el catálogo de productos; estado observado: #{@app.product_catalog_summary.inspect}"
+  expect(URI.parse(@app.current_url).path).to eq(SauceDemo::INVENTORY_PATH),
+    "La URL debería corresponder al catálogo; URL observada: #{@app.current_url}"
 end
 
 Then('debería ver el mensaje de error {string}') do |message|
@@ -74,6 +85,7 @@ Then('debería ver el mensaje de error {string}') do |message|
 end
 
 Then('no debería poder ver la lista de productos') do
+  expect(@app).to be_login_page
   expect(@app).not_to be_products_page
 end
 

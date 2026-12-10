@@ -28,7 +28,7 @@ Feature: Inicio de sesión
       | standard_user   |                | Epic sadface: Password is required                                        |
 
   @validation
-  Scenario: CA06 - El mensaje de error de inicio de sesión puede cerrarse
+  Scenario: LOGIN-CA06 - El mensaje de error de inicio de sesión puede cerrarse
     Given estoy en la página de inicio de sesión
     When inicio sesión con el usuario "standard_user" y la contraseña "wrong_password"
     And cierro el mensaje de error de inicio de sesión

@@ -1,5 +1,12 @@
+require_relative '../support/constants'
+
 Given('estoy viendo el detalle de {string}') do |name|
   @app.open_product(name)
+end
+
+Given('el catálogo está ordenado por {string}') do |option|
+  @app.sort_by(option)
+  expect(@app.selected_sort_option).to eq(option)
 end
 
 When('observo la lista de productos') do
@@ -46,18 +53,18 @@ When('ordeno los productos por {string}') do |option|
 end
 
 Then('los productos deberían estar ordenados por {string}') do |order|
+  names = @app.product_names
+  prices = @app.product_prices
+  expect(names).to match_array(SauceDemo::STANDARD_CATALOG.keys)
+
   case order
   when 'nombre de A a Z'
-    names = @app.product_names
-    expect(names).to eq(names.sort)
+    expect(names).to eq(SauceDemo::STANDARD_CATALOG.keys)
   when 'nombre de Z a A'
-    names = @app.product_names
-    expect(names).to eq(names.sort.reverse)
+    expect(names).to eq(SauceDemo::STANDARD_CATALOG.keys.reverse)
   when 'precio de menor a mayor'
-    prices = @app.product_prices
     expect(prices).to eq(prices.sort)
   when 'precio de mayor a menor'
-    prices = @app.product_prices
     expect(prices).to eq(prices.sort.reverse)
   else
     raise "Orden desconocido: #{order}"
@@ -87,6 +94,9 @@ end
 
 Then('debería ver la página de detalle de {string}') do |name|
   expect(@app.detail_name).to eq(name)
+  expect(@app.current_url).to include('/inventory-item.html')
+  expect(@app.detail_price).to eq(SauceDemo::STANDARD_CATALOG.fetch(name))
+  expect(['Add to cart', 'Remove']).to include(@app.detail_button_text)
 end
 
 When('agrego el producto desde la página de detalle') do
@@ -119,5 +129,5 @@ end
 
 Then('todos los botones del catálogo de productos deberían mostrar {string}') do |expected_label|
   labels = @app.all_product_buttons
-  expect(labels).to eq(Array.new(6, expected_label))
+  expect(labels).to eq(Array.new(SauceDemo::STANDARD_CATALOG.size, expected_label))
 end

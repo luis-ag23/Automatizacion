@@ -89,122 +89,28 @@ class SauceDemoPage
     @session.find('[data-test="login-button"]').click
   end
 
-  def click_login_with_js
-    @session.execute_script('arguments[0].click()', @session.find('[data-test="login-button"]'))
-  end
-
   def login(username, password)
-    enter_username(username)
-    enter_password(password)
-    click_login
-    return if products_page?(wait: 2) || has_error_message?
-    return unless login_page?(wait: 0)
-
-    click_login_with_js
+    submit_login(username, password)
   end
 
+  # Un único intento real de login. La espera es por condición (éxito o error),
+  # no por reintentos: si SauceDemo falla, el escenario debe fallar.
   def submit_login(username, password)
     debug_log("submit_login usuario=#{username} pass_len=#{password.to_s.length}")
-
-    6.times do |attempt|
-      open_login if attempt.positive? && !login_page?(wait: 0)
-
-      dismiss_error_message if has_error_message?(wait: 0)
-      debug_log("intento #{attempt + 1} url=#{@session.current_url}")
-
-      enter_username(username)
-      enter_password(password)
-      debug_log(
-        "antes de clic usuario=#{field_value('[data-test="username"]').inspect} " \
-        "pass=#{field_value('[data-test="password"]').inspect}"
-      )
-
-      click_login
-      if wait_for_login_outcome(60)
-        loaded = products_page?(wait: 0)
-        current_error = begin
-          has_error_message?(wait: 0) ? error_message : nil
-        rescue StandardError
-          nil
-        end
-        debug_log("resultado productos=#{loaded} error=#{current_error.inspect}")
-
-        return true if loaded
-
-        unless current_error
-          loaded = wait_for_products(60)
-          debug_log("sin error; catalogo tras espera=#{loaded}")
-          return true if loaded
-        end
-
-        missing_typed_field = [
-          'Epic sadface: Username is required',
-          'Epic sadface: Password is required'
-        ].include?(current_error) && !username.to_s.empty? && !password.to_s.empty?
-        if missing_typed_field
-          debug_log('campo perdido; se reintenta sin recargar')
-          next
-        end
-
-        return true
-      end
-
-      debug_log("sin resultado tras 60s url=#{@session.current_url}")
-      if login_page?(wait: 0) && !has_error_message?(wait: 0)
-        enter_username(username)
-        enter_password(password)
-        debug_log(
-          "fallback js usuario=#{field_value('[data-test="username"]').inspect} " \
-          "pass=#{field_value('[data-test="password"]').inspect}"
-        )
-        click_login_with_js
-        return true if wait_for_login_outcome(30)
-      end
-
-      return true if recover_catalog(30)
-    end
-
-    debug_log('submit_login agotó los intentos sin éxito')
-    false
+    enter_username(username)
+    enter_password(password)
+    debug_log(
+      "antes de clic usuario=#{field_value('[data-test="username"]').inspect} " \
+      "pass=#{field_value('[data-test="password"]').inspect}"
+    )
+    click_login
+    @session.has_css?('[data-test="inventory-list"], [data-test="error"]', wait: 60)
   end
 
   def field_value(selector)
     @session.find(selector).value
   rescue StandardError
     nil
-  end
-
-  def recover_catalog(seconds)
-    begin
-      @session.refresh
-      return true if wait_for_products(seconds)
-    rescue StandardError
-    end
-
-    visit_path('/inventory.html')
-    wait_for_products(seconds)
-  end
-
-  def wait_for_products(seconds)
-    deadline = Time.now + seconds
-
-    loop do
-      return true if products_page?(wait: 0)
-      return false if Time.now > deadline
-
-      sleep 0.5
-    end
-  end
-
-  def wait_for_login_outcome(seconds)
-    deadline = Time.now + seconds
-
-    loop do
-      return true if products_page?(wait: 0) || has_error_message?(wait: 0)
-      return false if Time.now > deadline
-
-      sleep 0.5
-    end
   end
 
   def error_message
@@ -363,6 +269,14 @@ class SauceDemoPage
 
   def current_url
     @session.current_url
+  end
+
+  def page_title
+    @session.title
+  end
+
+  def page_text
+    @session.text
   end
 
   def logout

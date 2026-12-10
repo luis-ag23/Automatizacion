@@ -1,5 +1,30 @@
 require_relative '../support/constants'
 
+Given('tengo el producto {string} en el carrito') do |name|
+  @app.add_product(name)
+end
+
+Given('tengo estos productos en el carrito:') do |table|
+  table.hashes.each do |row|
+    @app.add_product(row['producto'])
+  end
+end
+
+Given('estoy en la página de información de pago') do
+  @app.open_cart
+  @app.start_checkout
+  expect(@app.checkout_information?).to be(true)
+end
+
+Given('estoy en el resumen del pedido con datos de entrega válidos') do
+  @app.open_cart
+  @app.start_checkout
+  delivery = SauceDemo::VALID_DELIVERY
+  @app.fill_checkout(delivery[:first_name], delivery[:last_name], delivery[:postal_code])
+  @app.continue_checkout
+  expect(@app.checkout_overview?).to be(true)
+end
+
 When('inicio el pago') do
   @app.start_checkout
 end
@@ -34,19 +59,23 @@ When('actualizo la página') do
 end
 
 Then('debería seguir en la página de resumen del pedido') do
+  expect(@app.current_url).to include('/checkout-step-two.html')
   expect(@app.checkout_overview?).to be(true)
 end
 
 Then('debería ver el resumen del pedido') do
+  expect(@app.current_url).to include('/checkout-step-two.html')
   expect(@app.checkout_overview?).to be(true)
 end
 
 Then('no debería ver el resumen del pedido') do
   expect(@app.checkout_overview?).to be(false)
+  expect(@app).to be_checkout_information
 end
 
 Then('debería permanecer en la página de información de pago') do
-  expect(@app.checkout_information?).to be(true)
+  expect(@app).to be_checkout_information
+  expect(@app.current_url).to include('/checkout-step-one.html')
 end
 
 Then('el subtotal de los productos debería ser {string}') do |amount|

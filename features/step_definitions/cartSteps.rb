@@ -19,6 +19,7 @@ end
 
 Then('el carrito debería estar vacío') do
   expect(@app.cart_items).to be_empty
+  expect(@app.cart_badge_visible?).to be(false)
 end
 
 Then('el carrito debería contener {int} productos') do |quantity|
