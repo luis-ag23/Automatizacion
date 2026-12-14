@@ -12,12 +12,12 @@ Feature: Imágenes de los productos
     Then debería ver la página de productos
     And debería ver exactamente estos productos y precios en el catálogo:
       | producto                          | precio |
-      | Sauce Labs Backpack               | .99 |
-      | Sauce Labs Bike Light             | .99  |
-      | Sauce Labs Bolt T-Shirt           | .99 |
-      | Sauce Labs Fleece Jacket          | .99 |
-      | Sauce Labs Onesie                 | .99  |
-      | Test.allTheThings() T-Shirt (Red) | .99 |
+      | Sauce Labs Backpack               | $29.99 |
+      | Sauce Labs Bike Light             | $9.99  |
+      | Sauce Labs Bolt T-Shirt           | $15.99 |
+      | Sauce Labs Fleece Jacket          | $49.99 |
+      | Sauce Labs Onesie                 | $7.99  |
+      | Test.allTheThings() T-Shirt (Red) | $15.99 |
 
   Scenario: TC-15 - Las imágenes de los productos no son las reales para el usuario con problemas
     When observo las imágenes de los productos

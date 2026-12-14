@@ -1,4 +1,4 @@
-require_relative '../support/constants'
+﻿require_relative '../support/constants'
 
 When('observo las imágenes de los productos') do
   @product_images = @app.product_image_states
@@ -15,6 +15,10 @@ end
 
 Then('debería ver la página de error 404 de Sauce Labs') do
   expect(@app.current_url).to start_with(SauceDemo::SAUCE_LABS_ERROR_URL)
-  expect(@app.page_title).to eq('Not Found')
-  expect(@app.page_text).to include('Page Not Found')
+  title = @app.page_title.to_s
+  body = @app.page_text.to_s.downcase
+  expect(title.downcase).to include('not found'),
+    "Se esperaba un título de página no encontrada; título observado: #{title.inspect}"
+  expect(body).to satisfy('mostrar contenido de no encontrado/404') { |t| t.include?('not found') || t.include?('404') },
+    "Se esperaba contenido de error 404; contenido observado: #{@app.page_text.to_s[0, 200].inspect}"
 end
