@@ -20,7 +20,15 @@ Feature: Comportamiento de los distintos compradores
     Then debería ver el mensaje de error "Epic sadface: Sorry, this user has been locked out."
     And debería permanecer en la página de inicio de sesión
     When inicio sesión con el usuario "standard_user" y la contraseña "secret_sauce"
-    Then debería estar en el catálogo de productos con el encabezado "Products" y exactamente 6 productos visibles
+    Then debería ver la página de productos
+    And debería ver exactamente estos productos y precios en el catálogo:
+      | producto                          | precio |
+      | Sauce Labs Backpack               | .99 |
+      | Sauce Labs Bike Light             | .99  |
+      | Sauce Labs Bolt T-Shirt           | .99 |
+      | Sauce Labs Fleece Jacket          | .99 |
+      | Sauce Labs Onesie                 | .99  |
+      | Test.allTheThings() T-Shirt (Red) | .99 |
 
   @performance
   Scenario: PROFILE-CA04 - Un comprador con una cuenta lenta puede iniciar sesión y usar el carrito

@@ -9,7 +9,15 @@ Feature: Inicio de sesión
     When ingreso el usuario "standard_user" en el campo de usuario
     And ingreso la contraseña "secret_sauce" en el campo de contraseña
     And hago clic en el botón de iniciar sesión
-    Then debería estar en el catálogo de productos con el encabezado "Products" y exactamente 6 productos visibles
+    Then debería ver la página de productos
+    And debería ver exactamente estos productos y precios en el catálogo:
+      | producto                          | precio |
+      | Sauce Labs Backpack               | $29.99 |
+      | Sauce Labs Bike Light             | $9.99  |
+      | Sauce Labs Bolt T-Shirt           | $15.99 |
+      | Sauce Labs Fleece Jacket          | $49.99 |
+      | Sauce Labs Onesie                 | $7.99  |
+      | Test.allTheThings() T-Shirt (Red) | $15.99 |
     And no debería ver ninguna cantidad de productos en el icono del carrito de compras
 
   @validation
@@ -49,7 +57,15 @@ Feature: Inicio de sesión
     When ingreso el usuario "performance_glitch_user" en el campo de usuario
     And ingreso la contraseña "secret_sauce" en el campo de contraseña
     And hago clic en el botón de iniciar sesión
-    Then debería estar en el catálogo de productos con el encabezado "Products" y exactamente 6 productos visibles
+    Then debería ver la página de productos
+    And debería ver exactamente estos productos y precios en el catálogo:
+      | producto                          | precio |
+      | Sauce Labs Backpack               | .99 |
+      | Sauce Labs Bike Light             | .99  |
+      | Sauce Labs Bolt T-Shirt           | .99 |
+      | Sauce Labs Fleece Jacket          | .99 |
+      | Sauce Labs Onesie                 | .99  |
+      | Test.allTheThings() T-Shirt (Red) | .99 |
 
   @performance @user-profile @independent
   Scenario: TC-14b - Un comprador con una cuenta lenta puede agregar un producto al carrito
